@@ -2,260 +2,354 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Pocket city GPS</title>
+<title>Pocket city night run</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#07080d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{--ui:#fff;--ink:#1c2340;--soft:#5b6482;--line:#e6e8f0;--blue:#1f6bff;--coral:#ff5a4e;--coin:#ffc21a;--sky:#bfe9ff}
-:root.night{--ui:#262052;--ink:#fff;--soft:#c3bdf0;--line:#3d3678;--blue:#3f86ff;--sky:#2a2360}
+:root{color-scheme:dark;--bg:#07080d;--ui:rgba(12,14,22,.93);--ink:#f4f7ff;--soft:#a5afc8;--line:#2a3044;--lime:#b8ff2c;--hot:#ff7a1a;--cy:#27d7ff;--pk:#ff2fa0}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:500 16px/1.35 Fredoka,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:600 16px/1.35 "Chakra Petch","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 [hidden]{display:none!important}
-#map{position:fixed!important;inset:0;background:var(--sky)}
-.panel{background:var(--ui);border-radius:22px;box-shadow:0 6px 0 rgba(28,35,64,.14),0 10px 26px rgba(28,35,64,.2)}
-#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;max-width:560px;margin:auto;pointer-events:none}
-#sig{flex:1;height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;overflow:hidden;white-space:nowrap}
-#sig i{width:12px;height:12px;border-radius:50%;background:#9aa1b8;flex:none}
-#sig.ok i{background:#1fae6f}#sig.weak i{background:var(--coin)}#sig.bad i{background:var(--coral)}
-#purse{height:52px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:18px}
-#purse svg{color:var(--coin)}
-#side{position:fixed;right:12px;top:78px;display:grid;gap:10px}
-#side button{width:48px;height:48px;border-radius:16px;display:grid;place-items:center}
-#compass svg{width:30px;height:30px}
-#bottom{position:fixed;left:12px;right:12px;bottom:26px;max-width:560px;margin:auto;padding:16px}
-h1,h2{margin:0;font-size:24px;line-height:1.1;font-weight:600}
+#map{position:fixed!important;inset:0;background:var(--bg)}
+#rain,#shade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#shade{background:linear-gradient(rgba(7,8,13,.55),transparent 26%,transparent 66%,rgba(7,8,13,.75)),radial-gradient(120% 70% at 50% 55%,transparent 60%,rgba(7,8,13,.6))}
+.panel{background:var(--ui);border:1px solid var(--line);border-radius:6px 20px 6px 20px}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:8px;max-width:560px;margin:auto;pointer-events:none;align-items:flex-start}
+#sig{flex:1;height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;overflow:hidden;white-space:nowrap;font-size:15px}
+#sig i{width:11px;height:11px;border-radius:50%;background:#76809c;flex:none}
+#sig.ok i{background:var(--lime);box-shadow:0 0 10px var(--lime)}#sig.weak i{background:var(--hot)}#sig.bad i{background:#ff3b4e}
+#purse{height:48px;padding:0 12px 0 9px;display:flex;align-items:center;gap:6px;font-size:18px}#purse svg{color:var(--hot)}
+#turn{flex:1;display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:78px;background:linear-gradient(100deg,#b8ff2c 0 74px,var(--ui) 75px);border-color:var(--lime)}
+#turn>svg{width:46px;height:46px;color:#0b0e06}
+#turn>div{padding-left:10px}
+#turn b{display:block;font:italic 700 29px/1 "Chakra Petch","Trebuchet MS",sans-serif}
+#turn span{display:block;font-size:16px;line-height:1.2;margin-top:4px}
+#side{position:fixed;right:12px;top:104px;display:grid;gap:8px}
+#side button{width:46px;height:46px;display:grid;place-items:center;border-radius:4px 14px 4px 14px}
+#compass svg{width:28px;height:28px}
+#paint{color:var(--cy)}
+#bottom{position:fixed;left:12px;right:12px;bottom:26px;max-width:560px;margin:auto;padding:16px;max-height:72%;overflow:auto}
+#bottom.hud{padding:8px 10px}
+h1,h2{margin:0;font:italic 700 25px/1.1 "Chakra Petch","Trebuchet MS",sans-serif}
 p{margin:6px 0 0;color:var(--soft)}
 .row{display:flex;gap:12px;align-items:center}.row>div{flex:1}
-.stat b{display:block;font-size:24px;line-height:1.1;font-weight:600}.stat span{color:var(--soft);font-size:14px}
-.big{display:block;width:100%;height:56px;border-radius:18px;margin-top:14px;font-weight:600;font-size:19px;background:var(--blue);color:#fff;box-shadow:0 5px 0 #0c49bd}
-.big:active{transform:translateY(3px);box-shadow:none}
-.alt{background:var(--line);color:var(--ink);box-shadow:none;height:50px;font-size:17px}
-#note{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:var(--coral);color:#fff;padding:8px 16px;border-radius:18px;white-space:nowrap}
-#float{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:600;color:#fff;-webkit-text-stroke:6px #1c2340;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
-#float.on{animation:rise 1.1s}
-@keyframes rise{0%{opacity:0;margin-top:20px}20%,70%{opacity:1}100%{opacity:0;margin-top:-70px}}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .big{font-size:17px}
-#clock{font-size:46px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
-#aim{position:fixed;width:48px;height:48px;margin:-46px 0 0 -13px;color:#ff5a4e;pointer-events:none;z-index:1}#aim svg,.flag svg{width:48px;height:48px;overflow:visible}
-#aim path,.flag path{stroke:#fff;stroke-width:1.6;paint-order:stroke;stroke-linejoin:round}
-.flag{width:48px;height:48px;color:#ff5a4e;pointer-events:none;z-index:3}
-/* things standing on the map */
-.me{width:150px;height:150px;pointer-events:none}
-.me svg{position:absolute;inset:39px;width:72px;height:72px;overflow:visible}
-.me u{position:absolute;inset:0;border-radius:50%;border:4px solid #1f6bff;animation:ping 2s infinite ease-out}
-.me u+u{animation-delay:1s}
-@keyframes ping{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1);opacity:0}}
-.item{width:46px;height:58px;cursor:pointer}
-.item::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:9px;border-radius:50%;background:rgba(20,20,60,.28)}
-.item>b{position:absolute;inset:0 0 12px;display:grid;place-items:center;animation:bob 1.5s infinite alternate ease-in-out}
-.coin b span{width:36px;height:36px;border-radius:50%;background:#ffc21a;border:4px solid #e79a00;color:#fff;display:grid;place-items:center;animation:turn 2.4s infinite linear}
-.gift{width:64px;height:76px;z-index:2}
-.gift b svg{width:62px;height:62px}
-@keyframes bob{to{transform:translateY(-8px)}}
-@keyframes turn{50%{transform:scaleX(.12)}}
+.stat b{display:block;font:italic 700 23px/1.1 "Chakra Petch","Trebuchet MS",sans-serif}.stat span{color:var(--soft);font-size:14px}
+.big{display:block;width:100%;min-height:54px;border-radius:4px 18px 4px 18px;margin-top:14px;font:italic 700 19px/1.1 "Chakra Petch","Trebuchet MS",sans-serif;background:var(--lime);color:#0b0e06;padding:0 14px}
+.big:active{transform:scale(.98)}
+.alt{background:#232a3d;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.seg button{height:48px;display:flex;gap:8px;align-items:center;justify-content:center;background:#1a2030;border-radius:4px 14px 4px 14px;border:2px solid transparent}
+.seg .on{border-color:var(--cy);color:var(--cy)}
+#q{flex:1;height:50px;background:#1a2030;border-radius:4px 14px 4px 14px;padding:0 14px;width:100%;user-select:text;-webkit-user-select:text}
+.sq{width:50px;height:50px;flex:none;display:grid;place-items:center;background:var(--cy);color:#04141a;border-radius:4px 14px 4px 14px}
+.li{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:52px}.li small{display:block;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini{width:104px;height:104px;flex:none}#dial{width:124px;height:124px;flex:none}
+#bottom.hud .row{gap:8px}
+#clock{font:italic 700 31px/1 "Chakra Petch","Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums}
+.mid{text-align:center;line-height:1.25;font-size:15px}.mid span{display:block;color:var(--soft)}
+.stop{margin-top:6px;height:40px;padding:0 16px;background:#232a3d;border-radius:4px 12px 4px 12px;font-size:15px}
+#note{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--hot);color:#160900;padding:6px 14px;border-radius:4px 14px 4px 14px;white-space:nowrap}
+#float{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) skewX(-8deg);font:italic 700 44px/1 "Chakra Petch","Trebuchet MS",sans-serif;color:var(--lime);-webkit-text-stroke:8px #07080d;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
+#float.on{animation:rise 1.2s}
+@keyframes rise{0%{opacity:0;margin-left:-120px}18%,72%{opacity:1;margin-left:0}100%{opacity:0;margin-left:140px}}
+#aim{position:fixed;width:48px;height:48px;margin:-46px 0 0 -13px;pointer-events:none;color:var(--lime);z-index:1}
+#aim svg,.flag svg{width:48px;height:48px;overflow:visible}#aim path,.flag path{stroke:#07080d;stroke-width:1.6;paint-order:stroke}
+.flag{width:48px;height:48px;color:var(--lime);pointer-events:none;z-index:3}
+.item{width:40px;height:52px;cursor:pointer}
+.item::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:10px;border-radius:50%;background:radial-gradient(#ff7a1acc,transparent 70%)}
+.item>b{position:absolute;inset:0 0 14px;display:grid;place-items:center;animation:bob 1.5s infinite alternate ease-in-out}
+.coin b span{width:32px;height:32px;border-radius:50%;background:#ffb01f;border:3px solid #fff0c4;color:#5a2b00;display:grid;place-items:center;animation:spin 2.4s infinite linear}
+.gift{width:58px;height:70px;z-index:2}.gift b svg{width:54px;height:54px}.gift::after{background:radial-gradient(#ff2fa0cc,transparent 70%)}
+@keyframes bob{to{transform:translateY(-7px)}}@keyframes spin{50%{transform:scaleX(.12)}}
 .item.got b{animation:got .5s forwards}.item.got::after{opacity:0}
 @keyframes got{to{transform:translateY(-90px) scale(1.7);opacity:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.item.got{opacity:0}}
-@media(min-width:900px){#top,#bottom{margin:0;right:auto;width:420px}#side{top:12px}}
+.maplibregl-ctrl-attrib{background:rgba(7,8,13,.9)!important;color:#c9d2e8;font-size:11px}.maplibregl-ctrl-attrib a{color:#c9d2e8!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.item.got{opacity:0}#rain{display:none}}
+@media(max-width:380px){#mini{width:80px;height:80px}#dial{width:108px;height:108px}}
+@media(min-width:900px){#top,#bottom{margin:0;right:auto;width:430px}#side{top:12px}}
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div id="top" hidden><div id="sig" class="panel" role="status"><i></i><span>Looking for GPS</span></div><div id="purse" class="panel" aria-label="Coins"></div></div>
+<div id="map"></div><canvas id="rain"></canvas><div id="shade"></div>
+<div id="top" hidden><div id="sig" class="panel" role="status"><i></i><span>Looking for GPS</span></div><div id="turn" class="panel" hidden role="status"></div><div id="purse" class="panel" aria-label="Coins"></div></div>
 <div id="side" hidden>
-  <button id="compass" class="panel" aria-label="Face north"><svg viewBox="0 0 24 24"><path fill="#ff5a4e" d="M12 2l5 10H7z"/><path fill="#a9b0c6" d="M12 22l5-10H7z"/></svg></button>
-  <button id="sky" class="panel" aria-label="Switch day or night"></button>
+  <button id="compass" class="panel" aria-label="Face north"><svg viewBox="0 0 24 24"><path fill="#ff3b4e" d="M12 2l5 10H7z"/><path fill="#76809c" d="M12 22l5-10H7z"/></svg></button>
+  <button id="viewB" class="panel" aria-label="Switch chase or top view"></button>
+  <button id="sound" class="panel" aria-label="Turn voice on or off"></button>
+  <button id="paint" class="panel" aria-label="Change car paint"></button>
   <button id="find" class="panel" aria-label="Find me"></button>
 </div>
-<div id="aim" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2v1h11l-3 4.5 3 4.5H7v10H5z"/></svg></div>
-<div id="note" hidden></div>
-<div id="bottom" class="panel"></div>
-<div id="float" aria-hidden="true"></div>
+<div id="aim" hidden></div><div id="note" hidden></div>
+<div id="bottom" class="panel"></div><div id="float" aria-hidden="true"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const IC={"search":"M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z","locate":"M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z","sun":"M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13","moon":"M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z","close":"M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z","bolt":"M11 15H6L13 1V9H18L11 23V15Z","garage":"M19,20H17V11H7V20H5V9L12,5L19,9V20M8,12H16V14H8V12M8,15H16V17H8V15M16,18V20H8V18H16Z","check":"M9,20.42L2.79,14.21L5.62,11.38L9,14.77L18.88,4.88L21.71,7.71L9,20.42Z","lock":"M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z","left":"M20 13.5V20H18V13.5C18 11 16 9 13.5 9H7.83L10.91 12.09L9.5 13.5L4 8L9.5 2.5L10.92 3.91L7.83 7H13.5C17.09 7 20 9.91 20 13.5Z","right":"M20 8L14.5 13.5L13.09 12.09L16.17 9H10.5C8 9 6 11 6 13.5V20H4V13.5C4 9.91 6.91 7 10.5 7H16.17L13.08 3.91L14.5 2.5L20 8Z","straight":"M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z","uturn":"M20 10.5V18H18V10.5C18 8 16 6 13.5 6S9 8 9 10.5V16.17L12.09 13.09L13.5 14.5L8 20L2.5 14.5L3.91 13.08L7 16.17V10.5C7 6.91 9.91 4 13.5 4S20 6.91 20 10.5Z","flag":"M14.4,6H20V16H13L12.6,14H7V21H5V4H14L14.4,6M14,14H16V12H18V10H16V8H14V10L13,8V6H11V8H9V6H7V8H9V10H7V12H9V10H11V12H13V10L14,12V14M11,10V8H13V10H11M14,10H16V12H14V10Z","coin":"M16.23,18L12,15.45L7.77,18L8.89,13.19L5.16,9.96L10.08,9.54L12,5L13.92,9.53L18.84,9.95L15.11,13.18L16.23,18M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z","pin":"M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z","wheel":"M12,19C12.86,19 13.59,19.54 13.87,20.29C14.42,20.17 14.95,20 15.46,19.77L13.7,15.62C13.18,15.87 12.61,16 12,16C11.39,16 10.82,15.87 10.3,15.62L8.54,19.77C9.05,20 9.58,20.17 10.13,20.29C10.41,19.54 11.14,19 12,19M18.25,17.76C18,17.42 17.81,17 17.81,16.5C17.81,15.41 18.71,14.5 19.81,14.5L20.12,14.53C20.37,13.73 20.5,12.88 20.5,12C20.5,11.12 20.37,10.27 20.12,9.5H19.81C18.7,9.5 17.81,8.61 17.81,7.5C17.81,7 17.97,6.59 18.25,6.24C17.1,5 15.59,4.09 13.87,3.71C13.59,4.46 12.86,5 12,5C11.14,5 10.41,4.46 10.13,3.71C8.41,4.09 6.9,5 5.75,6.24C6.03,6.59 6.2,7.03 6.2,7.5C6.2,8.61 5.3,9.5 4.2,9.5H3.88C3.63,10.28 3.5,11.12 3.5,12C3.5,12.89 3.64,13.74 3.89,14.55L4.2,14.5C5.31,14.5 6.2,15.42 6.2,16.5C6.2,17 6.04,17.43 5.76,17.77C6.08,18.12 6.44,18.44 6.81,18.73L8.71,14.27C8.26,13.62 8,12.84 8,12A4,4 0 0,1 12,8A4,4 0 0,1 16,12C16,12.84 15.74,13.62 15.29,14.27L17.19,18.73C17.57,18.44 17.92,18.11 18.25,17.76M12,23C11,23 10.16,22.26 10,21.29C9.37,21.16 8.75,20.95 8.15,20.69L7.17,23H5L6.41,19.68C5.88,19.3 5.39,18.86 4.96,18.37C4.72,18.47 4.47,18.5 4.2,18.5A2,2 0 0,1 2.2,16.5C2.2,15.88 2.5,15.32 2.97,14.95C2.66,14 2.5,13.03 2.5,12C2.5,11 2.66,10 2.96,9.08C2.5,8.71 2.2,8.15 2.2,7.5C2.2,6.41 3.09,5.5 4.2,5.5C4.46,5.5 4.71,5.56 4.93,5.65C6.25,4.18 8,3.13 10,2.71C10.16,1.74 11,1 12,1C13,1 13.84,1.74 14,2.71C16,3.13 17.74,4.18 19.06,5.64C19.29,5.55 19.54,5.5 19.81,5.5A2,2 0 0,1 21.81,7.5C21.81,8.14 21.5,8.71 21.04,9.07C21.34,10 21.5,11 21.5,12C21.5,13 21.34,14 21.04,14.93C21.5,15.3 21.81,15.87 21.81,16.5C21.81,17.62 20.92,18.5 19.81,18.5C19.54,18.5 19.29,18.46 19.05,18.36C18.61,18.85 18.12,19.29 17.59,19.68L19,23H16.83L15.85,20.69C15.25,20.95 14.63,21.16 14,21.29C13.84,22.26 13,23 12,23Z","light":"M8,10V8H9V4H8V3L12,1L16,3V4H15V8H16V10H14.74L8.44,13.64L9,10H8M13,8V4H11V8H13M7,23L7.04,22.76L16.15,17.5L16.67,20.88L13,23H7M8.05,16.17L15.31,12L15.83,15.37L7.43,20.22L8.05,16.17Z","castle":"M2,13H4V15H6V13H8V15H10V13H12V15H14V10L17,7V1H19L23,3L19,5V7L22,10V22H11V19A2,2 0 0,0 9,17A2,2 0 0,0 7,19V22H2V13M18,10C17.45,10 17,10.54 17,11.2V13H19V11.2C19,10.54 18.55,10 18,10Z","tower":"M12,10A2,2 0 0,1 14,12C14,12.5 13.82,12.94 13.53,13.29L16.7,22H14.57L12,14.93L9.43,22H7.3L10.47,13.29C10.18,12.94 10,12.5 10,12A2,2 0 0,1 12,10M12,8A4,4 0 0,0 8,12C8,12.5 8.1,13 8.28,13.46L7.4,15.86C6.53,14.81 6,13.47 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12C18,13.47 17.47,14.81 16.6,15.86L15.72,13.46C15.9,13 16,12.5 16,12A4,4 0 0,0 12,8M12,4A8,8 0 0,0 4,12C4,14.36 5,16.5 6.64,17.94L5.92,19.94C3.54,18.11 2,15.23 2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12C22,15.23 20.46,18.11 18.08,19.94L17.36,17.94C19,16.5 20,14.36 20,12A8,8 0 0,0 12,4Z","dome":"M21.9,8.9L20.2,9.9L16.2,3L17.9,2L21.9,8.9M9.8,7.9L12.8,13.1L18.9,9.6L15.9,4.4L9.8,7.9M11.4,12.7L9.4,9.2L5.1,11.7L7.1,15.2L11.4,12.7M2.1,14.6L3.1,16.3L5.7,14.8L4.7,13.1L2.1,14.6M12.1,14L11.8,13.6L7.5,16.1L7.8,16.5C8,16.8 8.3,17.1 8.6,17.3L7,22H9L10.4,17.7H10.5L12,22H14L12.1,16.4C12.6,15.7 12.6,14.8 12.1,14Z","stadium":"M7 5L3 7V3L7 5M18 3V7L22 5L18 3M11 2V6L15 4L11 2M5 10C6.4 10.5 8.8 11 12 11S17.6 10.5 19 10C19 9.8 16.2 9 12 9S5 9.9 5 10M15 17H9V21.9C4.9 21.5 2 20.4 2 19V10C2 8.3 6.5 7 12 7S22 8.3 22 10V19C22 20.3 19.1 21.5 15 21.9V17Z","cup":"M2,21H20V19H2M20,8H18V5H20M20,3H4V13A4,4 0 0,0 8,17H14A4,4 0 0,0 18,13V10H20A2,2 0 0,0 22,8V5C22,3.89 21.1,3 20,3Z","noodle":"M22 3L10 4.41V6H22V7H10V12H22C22 13.81 21.43 15.46 20.32 16.95S17.77 19.53 16 20.25V22H8V20.25C6.24 19.53 4.79 18.43 3.68 16.95S2 13.81 2 12H5V4L22 2V3M6 4.88V6H7V4.78L6 4.88M6 7V12H7V7H6M9 12V7H8V12H9M9 6V4.55L8 4.64V6H9Z","rocket":"M20 22L16.14 20.45C16.84 18.92 17.34 17.34 17.65 15.73L20 22M7.86 20.45L4 22L6.35 15.73C6.66 17.34 7.16 18.92 7.86 20.45M12 2C12 2 17 4 17 12C17 15.1 16.25 17.75 15.33 19.83C15 20.55 14.29 21 13.5 21H10.5C9.71 21 9 20.55 8.67 19.83C7.76 17.75 7 15.1 7 12C7 4 12 2 12 2M12 12C13.1 12 14 11.1 14 10C14 8.9 13.1 8 12 8C10.9 8 10 8.9 10 10C10 11.1 10.9 12 12 12Z","tree":"M10,21V18H3L8,13H5L10,8H7L12,3L17,8H14L19,13H16L21,18H14V21H10Z","nav":"M12,2L4.5,20.29L5.21,21L12,18L18.79,21L19.5,20.29L12,2Z","scooter":"M19 15C19.55 15 20 15.45 20 16C20 16.55 19.55 17 19 17S18 16.55 18 16C18 15.45 18.45 15 19 15M19 13C17.34 13 16 14.34 16 16S17.34 19 19 19 22 17.66 22 16 20.66 13 19 13M10 6H5V8H10V6M17 5H14V7H17V9.65L13.5 14H10V9H6C3.79 9 2 10.79 2 13V16H4C4 17.66 5.34 19 7 19S10 17.66 10 16H14.5L19 10.35V7C19 5.9 18.11 5 17 5M7 17C6.45 17 6 16.55 6 16H8C8 16.55 7.55 17 7 17Z","car":"M16,6H6L1,12V15H3A3,3 0 0,0 6,18A3,3 0 0,0 9,15H15A3,3 0 0,0 18,18A3,3 0 0,0 21,15H23V12C23,10.89 22.11,10 21,10H19L16,6M6.5,7.5H10.5V10H4.5L6.5,7.5M12,7.5H15.5L17.46,10H12V7.5M6,13.5A1.5,1.5 0 0,1 7.5,15A1.5,1.5 0 0,1 6,16.5A1.5,1.5 0 0,1 4.5,15A1.5,1.5 0 0,1 6,13.5M18,13.5A1.5,1.5 0 0,1 19.5,15A1.5,1.5 0 0,1 18,16.5A1.5,1.5 0 0,1 16.5,15A1.5,1.5 0 0,1 18,13.5Z","ufo":"M17 10.54C16.78 7.44 14.63 5 12 5S7.22 7.44 7 10.54C4 11.23 2 12.5 2 14C2 16.21 6.5 18 12 18S22 16.21 22 14C22 12.5 20 11.23 17 10.54M14.93 11.84C13.03 12.05 10.97 12.05 9.07 11.84C9.03 11.56 9 11.28 9 11C9 8.8 10.35 7 12 7S15 8.8 15 11C15 11.28 15 11.56 14.93 11.84Z"};
+const IC={"up":"M15,20H9V12H4.16L12,4.16L19.84,12H15V20Z","left":"M21 21H17V13.5C17 11.57 15.43 10 13.5 10H11V14L4 8L11 2V6H13.5C17.64 6 21 9.36 21 13.5V21Z","right":"M3 13.5C3 9.36 6.36 6 10.5 6H13V2L20 8L13 14V10H10.5C8.57 10 7 11.57 7 13.5V21H3V13.5Z","sleft":"M9.12,11.94V16.89H5.69V5.69H16.89V9.12H11.94L18.31,15.5L15.5,18.31L9.12,11.94Z","sright":"M8.5,18.31L5.69,15.5L12.06,9.12H7.11V5.69H18.31V16.89H14.89V11.94L8.5,18.31Z","uturn":"M21 10.5V18H17V10.5C17 8.57 15.43 7 13.5 7S10 8.57 10 10.5V13H14L8 20L2 13H6V10.5C6 6.36 9.36 3 13.5 3S21 6.36 21 10.5Z","round":"M13,4.07V1L8.45,5.55L13,10V6.09C15.84,6.57 18,9.03 18,12C18,14.97 15.84,17.43 13,17.91V19.93C16.95,19.44 20,16.08 20,12C20,7.92 16.95,4.56 13,4.07M7.1,18.32C8.26,19.22 9.61,19.76 11,19.93V17.9C10.13,17.75 9.29,17.41 8.54,16.87L7.1,18.32M6.09,13H4.07C4.24,14.39 4.79,15.73 5.69,16.89L7.1,15.47C6.58,14.72 6.23,13.88 6.09,13M7.11,8.53L5.7,7.11C4.8,8.27 4.24,9.61 4.07,11H6.09C6.23,10.13 6.58,9.28 7.11,8.53Z","vol":"M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z","mute":"M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z","paint":"M10,4H12V6H10V4M7,3H9V5H7V3M7,6H9V8H7V6M6,8V10H4V8H6M6,5V7H4V5H6M6,2V4H4V2H6M13,22A2,2 0 0,1 11,20V10A2,2 0 0,1 13,8V7H14V4H17V7H18V8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H13M13,10V20H18V10H13Z","view":"M15,8V16H5V8H15M16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5V7A1,1 0 0,0 16,6Z","walk":"M14.12,10H19V8.2H15.38L13.38,4.87C13.08,4.37 12.54,4.03 11.92,4.03C11.74,4.03 11.58,4.06 11.42,4.11L6,5.8V11H7.8V7.33L9.91,6.67L6,22H7.8L10.67,13.89L13,17V22H14.8V15.59L12.31,11.05L13.04,8.18M14,3.8C15,3.8 15.8,3 15.8,2C15.8,1 15,0.2 14,0.2C13,0.2 12.2,1 12.2,2C12.2,3 13,3.8 14,3.8Z","drive":"M12,8.5H7L4,11H3C1.89,11 1,11.89 1,13V16H3.17C3.6,17.2 4.73,18 6,18C7.27,18 8.4,17.2 8.82,16H15.17C15.6,17.2 16.73,18 18,18C19.27,18 20.4,17.2 20.82,16H23V15C23,13.89 21.97,13.53 21,13L12,8.5M5.25,12L7.5,10H11.5L15.5,12H5.25M6,13.5A1.5,1.5 0 0,1 7.5,15A1.5,1.5 0 0,1 6,16.5A1.5,1.5 0 0,1 4.5,15A1.5,1.5 0 0,1 6,13.5M18,13.5A1.5,1.5 0 0,1 19.5,15A1.5,1.5 0 0,1 18,16.5A1.5,1.5 0 0,1 16.5,15A1.5,1.5 0 0,1 18,13.5Z","search":"M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z","locate":"M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z","coin":"M16.23,18L12,15.45L7.77,18L8.89,13.19L5.16,9.96L10.08,9.54L12,5L13.92,9.53L18.84,9.95L15.11,13.18L16.23,18M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z","flag":"M14.4,6H20V16H13L12.6,14H7V21H5V4H14L14.4,6M14,14H16V12H18V10H16V8H14V10L13,8V6H11V8H9V6H7V8H9V10H7V12H9V10H11V12H13V10L14,12V14M11,10V8H13V10H11M14,10H16V12H14V10Z","close":"M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z","tap":"M9,11.5A2.5,2.5 0 0,0 11.5,9A2.5,2.5 0 0,0 9,6.5A2.5,2.5 0 0,0 6.5,9A2.5,2.5 0 0,0 9,11.5M9,2C12.86,2 16,5.13 16,9C16,14.25 9,22 9,22C9,22 2,14.25 2,9A7,7 0 0,1 9,2M15,17H18V14H20V17H23V19H20V22H18V19H15V17Z"};
 const $=i=>document.getElementById(i),ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wrap=a=>((a+180)%360+360)%360-180;
-/* only coins, presents and distance are saved. Your location is never stored or sent by this page. */
-let save={coins:0,gifts:0,metres:0};try{Object.assign(save,JSON.parse(localStorage.getItem('pocketgps')||'{}'))}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wrap=a=>((a+180)%360+360)%360-180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+/* saved on this phone only: coins, presents, distance, paint, voice. Never your location. */
+let save={coins:0,gifts:0,metres:0,paint:0,voice:true};try{Object.assign(save,JSON.parse(localStorage.getItem('pocketgps')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('pocketgps',JSON.stringify(save))}catch(e){}};
-
-/* distances in metres on a small flat patch */
 const MY=111320,mx=la=>MY*Math.cos(la*Math.PI/180);
-const gap=(a,b)=>Math.hypot((b[0]-a[0])*mx(a[1]),(b[1]-a[1])*MY);
-const aim=(a,b)=>Math.atan2((b[0]-a[0])*mx(a[1]),(b[1]-a[1])*MY)*180/Math.PI;
+const gap=(a,b)=>Math.hypot((b[0]-a[0])*mx(a[1]),(b[1]-a[1])*MY),aimAt=(a,b)=>Math.atan2((b[0]-a[0])*mx(a[1]),(b[1]-a[1])*MY)*180/Math.PI;
+const far=m=>m>=1000?(m/1000).toFixed(m<10000?1:0)+' km':m>=100?Math.round(m/10)*10+' m':Math.round(m)+' m';
+const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=v=>String(v).padStart(2,'0');return h?h+':'+z(m)+':'+z(s%60):m+':'+z(s%60)};
+const mins=s=>s<3600?Math.max(1,Math.round(s/60))+' min':Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min';
 
-/* ---------- toy map style on OpenStreetMap data ---------- */
-const PAL={day:{land:'#f1ebe2',park:'#a4dc86',water:'#4fc0ee',edge:'#c9cbd8',road:'#ffffff',main:'#ffe39a',low:'#fffaf2',mid:'#ffe0cf',high:'#cfdcff',text:'#5b6482',halo:'#ffffff',sky:'#bfe9ff',trail:'#1f6bff'},
- night:{land:'#433c86',park:'#2f7a72',water:'#2561c4',edge:'#2c2666',road:'#7f79d0',main:'#b58fd8',low:'#8f86dc',mid:'#a79bf0',high:'#ffcf73',text:'#ffffff',halo:'#2c2666',sky:'#2a2360',trail:'#7db0ff'}};
+/* ---------- night city style ---------- */
 const wide=(a,b,c)=>['interpolate',['exponential',2],['zoom'],12,a,16,b,19,c],kind=(...k)=>['match',['get','class'],k,true,false];
 const BIG=['motorway','trunk','primary'],MID=['secondary','tertiary'],SMALL=['minor','service','track','pedestrian','busway'];
-function style(c){const O={source:'omt'},road=(id,cls,col,w)=>({id,...O,type:'line','source-layer':'transportation',minzoom:cls===SMALL?13:5,filter:kind(...cls),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':col,'line-width':w}});
- return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',light:{anchor:'map',position:[1.4,215,35],intensity:.35},
- sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},trail:{type:'geojson',data:line([])},goal:{type:'geojson',data:line([])}},
- layers:[{id:'land',type:'background',paint:{'background-color':c.land}},
- {id:'green',...O,type:'fill','source-layer':'landcover',filter:kind('wood','grass'),paint:{'fill-color':c.park}},
- {id:'park',...O,type:'fill','source-layer':'park',paint:{'fill-color':c.park}},
- {id:'water',...O,type:'fill','source-layer':'water',paint:{'fill-color':c.water}},
- {id:'stream',...O,type:'line','source-layer':'waterway',paint:{'line-color':c.water,'line-width':wide(1,4,22)}},
- road('e1',SMALL,c.edge,wide(.6,9,60)),road('e2',MID,c.edge,wide(1.5,14,88)),road('e3',BIG,c.edge,wide(2.5,19,112)),
- road('foot',['path'],c.edge,wide(.2,2.5,14)),
- road('r1',SMALL,c.road,wide(.4,6.5,50)),road('r2',MID,c.road,wide(1,11,76)),road('r3',BIG,c.main,wide(2,15,98)),
- {id:'trail',type:'line',source:'trail',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c.trail,'line-width':wide(3,7,16),'line-opacity':.55}},
- {id:'goal',type:'line',source:'goal',layout:{'line-cap':'round'},paint:{'line-color':'#ff5a4e','line-width':7,'line-dasharray':[.01,2]}},
- {id:'bld',...O,type:'fill-extrusion','source-layer':'building',minzoom:14,filter:['!=',['get','hide_3d'],true],paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],5],0,c.low,18,c.mid,70,c.high],'fill-extrusion-height':['coalesce',['get','render_height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.88}},
- {id:'names',...O,type:'symbol','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:latin'],['get','name']],'text-font':['Noto Sans Bold'],'text-size':14},paint:{'text-color':c.text,'text-halo-color':c.halo,'text-halo-width':1.6}},
- {id:'towns',...O,type:'symbol','source-layer':'place',maxzoom:14,layout:{'text-field':['coalesce',['get','name:latin'],['get','name']],'text-font':['Noto Sans Bold'],'text-size':16},paint:{'text-color':c.text,'text-halo-color':c.halo,'text-halo-width':2}}]}}
-function line(c){return{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c.length>1?c:[[0,0],[0,0]]}}}
+const NAME=['coalesce',['get','name:latin'],['get','name']],H=['coalesce',['get','render_height'],6],OK3=['!=',['get','hide_3d'],true];
+const L0=c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c.length>1?c:[[0,0],[0,0]]}});
+const O={source:'omt'},round={'line-cap':'round','line-join':'round'};
+const road=(id,cls,col,w,x={})=>({id,...O,type:'line','source-layer':'transportation',minzoom:cls===SMALL?13:5,filter:kind(...cls),layout:round,paint:{'line-color':col,'line-width':w,...x}});
+const style={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',light:{anchor:'viewport',color:'#c4d4ff',position:[1.2,200,50],intensity:.35},
+ sky:{'sky-color':'#07080d','horizon-color':'#40204f','fog-color':'#150f22','sky-horizon-blend':.7,'horizon-fog-blend':.7,'fog-ground-blend':.75},
+ sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},trail:{type:'geojson',data:L0([])},route:{type:'geojson',data:L0([])}},
+ layers:[{id:'land',type:'background',paint:{'background-color':'#0c0e16'}},
+ {id:'green',...O,type:'fill','source-layer':'landcover',filter:kind('wood','grass'),paint:{'fill-color':'#0d1d1c'}},
+ {id:'park',...O,type:'fill','source-layer':'park',paint:{'fill-color':'#0d1d1c'}},
+ {id:'water',...O,type:'fill','source-layer':'water',paint:{'fill-color':'#0a2a4d'}},
+ {id:'stream',...O,type:'line','source-layer':'waterway',paint:{'line-color':'#0a2a4d','line-width':wide(1,4,22)}},
+ {id:'aura',...O,type:'line','source-layer':'building',minzoom:15,paint:{'line-color':['match',['%',['to-number',['coalesce',['get','render_height'],0]],3],0,'#ff2fa0',1,'#27d7ff','#7a4bff'],'line-width':wide(1,7,34),'line-blur':wide(1,6,30),'line-opacity':.4}},
+ road('g2',MID,'#ff8a2b',wide(3,26,140),{'line-blur':wide(2,18,90),'line-opacity':.42}),road('g3',BIG,'#ff9a3c',wide(5,36,190),{'line-blur':wide(3,24,120),'line-opacity':.6}),
+ road('e1',SMALL,'#3b4766',wide(.6,9,60)),road('e2',MID,'#a86a35',wide(1.5,14,88)),road('e3',BIG,'#e08a3a',wide(2.5,19,112)),
+ road('foot',['path'],'#36415e',wide(.2,2.2,12)),
+ road('r1',SMALL,'#1b2132',wide(.4,7.4,54)),road('r2',MID,'#20273a',wide(1,12,80)),road('r3',BIG,'#262e44',wide(2,16.5,103)),
+ road('dash',[...MID,...BIG],'#dfe6ff',wide(.1,.9,5),{'line-dasharray':[5,7],'line-opacity':.55}),
+ {id:'trail',type:'line',source:'trail',layout:round,paint:{'line-color':'#ff2fa0','line-width':wide(2,5,16),'line-opacity':.6,'line-blur':3}},
+ {id:'rglow',type:'line',source:'route',layout:round,paint:{'line-color':'#b8ff2c','line-width':wide(8,30,80),'line-blur':wide(6,24,60),'line-opacity':.55}},
+ {id:'rline',type:'line',source:'route',layout:round,paint:{'line-color':'#b8ff2c','line-width':wide(3,9,34)}},
+ {id:'bld',...O,type:'fill-extrusion','source-layer':'building',minzoom:14,filter:OK3,paint:{'fill-extrusion-pattern':['match',['%',['round',H],3],0,'w0',1,'w1','w2'],'fill-extrusion-height':H,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.93}},
+ {id:'roof',...O,type:'fill-extrusion','source-layer':'building',minzoom:14,filter:OK3,paint:{'fill-extrusion-color':['interpolate',['linear'],H,0,'#1d2438',40,'#2b2f55',120,'#4b2f72'],'fill-extrusion-height':['+',H,.7],'fill-extrusion-base':H,'fill-extrusion-opacity':.95}},
+ {id:'rghost',type:'line',source:'route',layout:round,paint:{'line-color':'#b8ff2c','line-width':wide(1.5,3,8),'line-opacity':.5}},
+ {id:'names',...O,type:'symbol','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':14},paint:{'text-color':'#ffffff','text-halo-color':'#07080d','text-halo-width':2}},
+ {id:'towns',...O,type:'symbol','source-layer':'place',maxzoom:14,layout:{'text-field':NAME,'text-font':['Noto Sans Bold'],'text-size':16},paint:{'text-color':'#ffffff','text-halo-color':'#07080d','text-halo-width':2}}]};
+function windows(k){const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.fillStyle=['#1a2033','#1e1b36','#152338'][k];g.fillRect(0,0,n,n);let s=k*97+13;const r=()=>(s=s*16807%2147483647)/2147483647,on=['#ffc76b','#ffe2a8','#8fe6ff','#ff9ad0'];
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){const lit=r()<.42;g.fillStyle=lit?on[(r()*r()*4)|0]:'#0c101c';g.globalAlpha=lit?.65+r()*.35:1;g.fillRect(x*16+3,y*16+4,10,8)}g.globalAlpha=1;return g.getImageData(0,0,n,n)}
 
-const cards={
- start:`<h1>Your streets are the game</h1><p>Walk outside and your arrow walks too. Collect coins and presents on the streets around you.</p><button class="big" data-a="real">Use my location</button><button class="big alt" data-a="pretend">Try a pretend walk</button><p style="font-size:14px">Look up while you walk, watch for traffic, and stay off private land.</p>`,
-};
-const card=h=>$('bottom').innerHTML=h;card(cards.start);
-if(!self.maplibregl){card('<h1>The map did not load</h1><p>Check your internet connection, then reload.</p>')}else{
-const hour=new Date().getHours();let night=hour>=19||hour<7;
-const map=new maplibregl.Map({container:'map',style:style(PAL[night?'night':'day']),center:[101.7,3.14],zoom:4.2,pitch:0,maxPitch:75,attributionControl:false});
-map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}));
-let streets=false;map.on("error",e=>console.warn("map",e.error&&e.error.message));
-map.on("sourcedata",e=>{if(e.sourceId==="omt"&&e.tile&&!streets){streets=true;if(self.noMap){self.noMap=false;if(pos)playCard();else card(cards.start)}}});
-setTimeout(()=>{if(!streets){self.noMap=true;card("<h1>Streets cannot load here</h1><p>This preview blocks the online map, so there are no streets or buildings. Open the game from its own https web link. If you already did, check your internet and reload.</p>")}},9000);
-const setSky=()=>{const c=PAL[night?'night':'day'];document.documentElement.classList.toggle('night',night);$('sky').innerHTML=ic(night?'sun':'moon');return c};setSky();
-map.on('style.load',()=>{lines()});
+const card=(h,hud)=>{$('bottom').className='panel'+(hud?' hud':'');$('bottom').innerHTML=h;$('bottom').scrollTop=0};
+const START=`<h1>Run your city after dark</h1><p>Your real streets, your real position, turn-by-turn directions and coins to collect.</p><button class="big" data-a="real">Use my location</button><button class="big alt" data-a="pretend">Try a pretend run</button><p style="font-size:14px">Obey traffic laws. If you are driving, mount the phone and let a passenger tap.</p>`;
+card(START);
+let map=null;
+try{map=new maplibregl.Map({container:'map',style,center:[101.7,3.14],zoom:4.2,maxPitch:75,antialias:true,attributionControl:false})}catch(e){console.error(e);card('<h1>The 3D map cannot start</h1><p>This phone or browser has 3D graphics (WebGL) turned off, or the internet is down. Try Chrome or Safari, then reload.</p>')}
+if(map){
+map.on('styleimagemissing',e=>{const k=['w0','w1','w2'].indexOf(e.id);if(k>=0&&!map.hasImage(e.id))map.addImage(e.id,windows(k),{pixelRatio:2})});
+map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, routes <a href="https://www.fossgis.de/">FOSSGIS</a>'}));
+let streets=false,noMap=false;map.on('error',e=>console.warn('map',e.error&&e.error.message));
+map.on('sourcedata',e=>{if(e.sourceId==='omt'&&e.tile&&!streets){streets=true;if(noMap){noMap=false;pos?playCard():card(START)}}});
+setTimeout(()=>{if(!streets){noMap=true;card('<h1>Streets cannot load here</h1><p>The online map is blocked or offline. Open the game from its own https web link, check your internet, then reload.</p>')}},12000);
 
-/* ---------- player ---------- */
-let real=null,pos=null,head=0,face=0,acc=0,fast=false,follow=false,flying=false,pretend=false,goTo=null,trail=[],anchor=null,goal=null,watch=0,compass=null,lastMove=0;
-const el=document.createElement('div');el.className='me';el.innerHTML='<u></u><u></u><svg viewBox="-36 -36 72 72"><path d="M0-28 24 24 0 13-24 24Z" transform="translate(3 6)" fill="#14123244"/><path d="M0-28 24 24 0 13-24 24Z" fill="#1f6bff" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M0-28 24 24 0 13Z" fill="#1450d0"/></svg>';
-const me=new maplibregl.Marker({element:el,pitchAlignment:'map',rotationAlignment:'map'});
-const lines=()=>{const a=map.getSource('trail'),b=map.getSource('goal');if(a)a.setData(line(trail));if(b)b.setData(line(goal&&pos?dots(pos,goal.at):[]))};
-const dots=(a,b)=>[a.slice(),b.slice()];
+/* ---------- state ---------- */
+let real=null,pos=null,head=0,face=0,acc=0,spd=0,show=0,fast=false,follow=false,flying=false,pretend=false,goTo=null,trail=[],anchor=null,mark=null,watch=0,compass=null,lastFix=0,topView=false,
+ R=null,dest=null,mode='walk',nav=null,picking=false,steer=0,asked=0,ticket=0;
+const src=(k,c)=>{const s=map.getSource(k);if(s)s.setData(L0(c))};
 const say=t=>{const f=$('float');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
-const sig=(k,t)=>{$('sig').className='panel '+k;$('sig').lastElementChild.textContent=t};
-const purse=()=>$('purse').innerHTML=ic('coin')+save.coins;
-const far=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';
+const speak=t=>{if(!save.voice||!self.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1.02;speechSynthesis.speak(u)};
+const sig=(k,t)=>{$('sig').className='panel '+k;$('sig').lastElementChild.textContent=t},purse=()=>$('purse').innerHTML=ic('coin')+save.coins;
 
+/* ---------- 3D car and turn arrows ---------- */
+const PAINT=[['#ff6a13','#b8ff2c'],['#18c8ff','#ff2fa0'],['#d9143c','#ff7a1a'],['#8a3dff','#27d7ff'],['#e9eef7','#7a4bff'],['#a6f022','#18c8ff']];
+const G={};let turnGroup=null,carGroup=null,body=null,glow=null;
+function mesh(g,geo,c,x,y,z,o={}){const m=new THREE.Mesh(geo,o.basic?new THREE.MeshBasicMaterial({color:c,...o.basic}):new THREE.MeshLambertMaterial({color:c,emissive:o.e||0,side:2}));m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);g.add(m);return m}
+function profile(pts,w){const s=new THREE.Shape();pts.forEach((p,k)=>k?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelSize:.07,bevelThickness:.09,bevelSegments:2});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return g}
+function buildCar(){const g=new THREE.Group,[c,u]=PAINT[save.paint%PAINT.length],B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+ /* side outline: first number runs from tail to nose */
+ mesh(g,profile([[-2.15,.32],[-2.2,.78],[-2.05,.98],[-1.2,1.02],[.75,.94],[1.95,.72],[2.2,.52],[2.2,.3]],1.7),c,0,0,0,{e:new THREE.Color(c).multiplyScalar(.22)});
+ mesh(g,profile([[-1.6,.98],[-.95,1.42],[.05,1.46],[.95,.92]],1.36),'#0b1220',0,0,0,{e:0x0a1626});
+ mesh(g,B(1.3,.06,1.05),c,0,1.53,-.45,{e:new THREE.Color(c).multiplyScalar(.22)});
+ mesh(g,B(2,.12,4.5),'#10131c',0,.24,0);
+ [-.62,.62].forEach(x=>mesh(g,B(.07,.42,.1),'#10131c',x,1.2,-1.95));mesh(g,B(1.86,.07,.42),c,0,1.44,-2,{e:new THREE.Color(c).multiplyScalar(.22)});
+ [-.28,.28].forEach(x=>mesh(g,B(.2,.03,2),'#10131c',x,.99,1.1,{r:[.09,0,0]}));
+ [[-.92,1.38],[.92,1.38],[-.92,-1.35],[.92,-1.35]].forEach(([x,z])=>{mesh(g,new THREE.CylinderGeometry(.37,.37,.26,18),'#05060a',x,.37,z,{r:[0,0,Math.PI/2]});mesh(g,new THREE.CylinderGeometry(.24,.24,.29,6),'#d7deee',x,.37,z,{r:[0,0,Math.PI/2],e:0x40465a})});
+ [-.66,.66].forEach(x=>{mesh(g,B(.42,.15,.1),'#eaf6ff',x,.62,2.24,{basic:{}});mesh(g,B(.5,.17,.1),'#ff1f3a',x,.78,-2.28,{basic:{}});mesh(g,new THREE.CylinderGeometry(.09,.09,.2,10),'#aab4cc',x*.8,.36,-2.32,{r:[Math.PI/2,0,0]})});
+ const add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:2};
+ const tex=f=>{const q=document.createElement('canvas');q.width=q.height=128;f(q.getContext('2d'));return new THREE.CanvasTexture(q)};
+ const soft=tex(x=>{const r=x.createRadialGradient(64,64,8,64,64,63);r.addColorStop(0,'#fff');r.addColorStop(.5,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,128,128)});
+ const beam=tex(x=>{const r=x.createRadialGradient(64,128,4,64,128,122);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.beginPath();x.moveTo(52,128);x.lineTo(4,0);x.lineTo(124,0);x.lineTo(76,128);x.fill()});
+ const flat=(w,d,col,o,z,map)=>mesh(g,new THREE.PlaneGeometry(w,d),col,0,.06,z,{r:[-Math.PI/2,0,Math.PI],basic:{...add,map,opacity:o}});
+ glow=flat(4.4,7.2,u,.95,0,soft);flat(5.4,8.5,'#cfe8ff',.5,6.3,beam);flat(2.6,2.4,'#ff1f3a',.6,-3,soft);return g}
+function paintCar(){if(!carGroup)return;if(body)carGroup.remove(body);body=buildCar();carGroup.add(body);$('paint').style.color=PAINT[save.paint%PAINT.length][0];map.triggerRepaint()}
+const chev=(()=>{const s=new THREE.Shape();[[-.6,1],[.1,1],[.8,0],[.1,-1],[-.6,-1],[.1,0]].forEach((p,k)=>k?s.lineTo(...p):s.moveTo(...p));return new THREE.ShapeGeometry(s)});
+const car3d={id:'car3d',type:'custom',renderingMode:'3d',
+ onAdd(m,gl){G.r=new THREE.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});G.r.autoClear=false;G.s=new THREE.Scene;G.c=new THREE.Camera;
+  G.s.add(new THREE.HemisphereLight(0xdfe8ff,0x40305a,.95));const d=new THREE.DirectionalLight(0xffffff,.75);d.position.set(.4,1,.6);G.s.add(d);
+  carGroup=new THREE.Group;G.s.add(carGroup);turnGroup=new THREE.Group;turnGroup.visible=false;G.s.add(turnGroup);
+  for(let k=0;k<3;k++){const b=new THREE.Mesh(chev(),new THREE.MeshBasicMaterial({color:0x07080d,side:2,transparent:true,opacity:.85}));b.scale.setScalar(1.28);b.position.set(k*1.5,0,-.05);const f=new THREE.Mesh(chev(),new THREE.MeshBasicMaterial({color:0xb8ff2c,side:2,transparent:true}));f.position.set(k*1.5,0,0);f.userData.k=k;turnGroup.add(b,f)}
+  paintCar()},
+ render(gl,a){if(!pos)return;const m=a.defaultProjectionData?a.defaultProjectionData.mainMatrix:a,o=maplibregl.MercatorCoordinate.fromLngLat(pos,0),s=o.meterInMercatorCoordinateUnits();
+  G.c.projectionMatrix=new THREE.Matrix4().fromArray(m).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z).scale(new THREE.Vector3(s,-s,s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2)));
+  const mpp=40075016.7*Math.cos(pos[1]*Math.PI/180)/(512*2**map.getZoom()),k=Math.max(1.4,84*mpp/4.4),t=performance.now()/1000;
+  carGroup.scale.setScalar(k);carGroup.rotation.set(0,Math.PI-face*Math.PI/180,0);if(body){body.rotation.z=clamp(steer,-1,1)*.09;body.position.y=calm?0:Math.sin(t*22)*.006}if(glow)glow.material.opacity=calm?.9:.8+.18*Math.sin(t*3);
+  const n=nav&&nav.next;turnGroup.visible=!!(n&&n.side&&n.d-R.s<(mode==='drive'?420:160));
+  if(turnGroup.visible){const q=34*mpp;turnGroup.position.set((n.at[0]-pos[0])*mx(pos[1]),q*2.3,-(n.at[1]-pos[1])*MY);turnGroup.scale.set(q*n.side,q,q);turnGroup.rotation.y=-map.getBearing()*Math.PI/180;turnGroup.children.forEach(c=>{if(c.userData.k!==undefined)c.material.opacity=calm?1:.35+.65*Math.max(0,Math.sin(t*6-c.userData.k*1.1))})}
+  G.r.resetState();G.r.clearDepth();G.r.render(G.s,G.c);G.r.resetState()}};
+map.on('style.load',()=>{if(self.THREE)map.addLayer(car3d)});
+
+/* ---------- GPS ---------- */
 function fix(p,a,speed,heading){
-  acc=a;if(a>120&&pos)return sig('bad','Weak GPS, about '+Math.round(a)+' m off');
-  const now=performance.now();
-  if(!real){if(!pretend)sig(a<30?"ok":"weak","GPS locked, within "+Math.round(a)+" m");real=p;pos=p.slice();anchor=p.slice();trail=[p.slice()];me.setLngLat(p).addTo(map);intro();return}
-  const step=gap(real,p),dt=Math.max(.2,(now-lastMove)/1000);
-  if(step>2000){pos=p.slice();trail=[p.slice()];anchor=p.slice();clearItems()}
-  if(heading!=null&&!isNaN(heading)&&speed>.7)head=heading;else if(step>Math.max(4,a*.35))head=aim(real,p);
-  fast=!pretend&&(speed!=null?speed:step/dt)>7;
-  real=p;lastMove=now;
-  if(gap(anchor,p)>Math.max(6,Math.min(25,a*.5))){if(!fast&&!pretend)save.metres+=Math.min(200,gap(anchor,p));anchor=p.slice();trail.push(p.slice());if(trail.length>400)trail.shift();keep();status()}
-  if(!pretend)sig(a<30?'ok':'weak',(a<30?'GPS locked, ':'GPS rough, ')+'within '+Math.round(a)+' m');
-  $('note').hidden=!fast;if(fast)$('note').textContent='Moving fast: coins are paused';
+ acc=a;if(a>150&&pos)return sig('bad','Weak GPS, about '+Math.round(a)+' m off');
+ const now=performance.now();
+ if(!real){real=p;pos=p.slice();anchor=p.slice();trail=[p.slice()];lastFix=now;if(!pretend)sig(a<30?'ok':'weak','GPS locked, within '+Math.round(a)+' m');return intro()}
+ const step=gap(real,p),dt=Math.max(.2,(now-lastFix)/1000);
+ if(step>2000){pos=p.slice();trail=[p.slice()];anchor=p.slice();clearItems()}
+ if(heading!=null&&!isNaN(heading)&&speed>.7)head=heading;else if(step>Math.max(4,a*.35)||pretend&&step>.02)head=aimAt(real,p);
+ spd=speed!=null&&!isNaN(speed)?speed:step>a*.5?step/dt:0;if(spd<.4)spd=0;fast=!pretend&&spd>7;real=p;lastFix=now;
+ if(gap(anchor,p)>Math.max(6,Math.min(25,a*.5))){if(!fast&&!pretend)save.metres+=Math.min(200,gap(anchor,p));anchor=p.slice();trail.push(p.slice());if(trail.length>300)trail.shift();src('trail',trail);keep()}
+ if(!pretend)sig(a<30?'ok':'weak',(a<30?'GPS locked, ':'GPS rough, ')+'within '+Math.round(a)+' m');
+ $('note').hidden=!fast||!!nav;if(fast)$('note').textContent='Moving fast: coins are paused';
+ if(nav&&!nav.end)progress();
 }
-const pad=()=>({top:innerHeight*.3,bottom:0,left:0,right:0});
-function intro(){flying=true;map.resize();map.setPadding(pad());const done=()=>{flying=false;follow=true;say('Go!');stock();playCard()};
-  if(calm){map.jumpTo({center:real,zoom:17.4,pitch:62});done()}else{map.flyTo({center:real,zoom:17.4,pitch:62,bearing:head,duration:5200,curve:1.5,essential:true});map.once('moveend',done)}}
+const pad=()=>({top:innerHeight*.34,bottom:0,left:0,right:0}),zoomWant=()=>topView?16.6:nav&&mode==='drive'?clamp(17.6-spd*.045,16.1,17.6):17.7;
+function intro(){flying=true;map.resize();map.setPadding(pad());const done=()=>{flying=false;follow=true;say('Ready');stock();playCard()};
+ if(calm){map.jumpTo({center:real,zoom:17.7,pitch:66});done()}else{map.flyTo({center:real,zoom:17.7,pitch:66,bearing:head,duration:4800,curve:1.5,essential:true});map.once('moveend',done)}}
+function chase(){if(!pos)return;flying=true;map.setPadding(pad());map.easeTo({center:pos,zoom:zoomWant(),pitch:topView?0:66,bearing:face,duration:calm?0:900});map.once('moveend',()=>{flying=false;follow=true})}
 
-/* ---------- coins and presents, placed on small streets and paths ---------- */
+/* ---------- coins and presents on small streets ---------- */
 let items=[];const WALK=['minor','path','pedestrian','tertiary','secondary'];
-const GIFT='<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" rx="5" fill="#ff5a4e"/><path d="M34 26h22v27a5 5 0 0 1-5 5H34z" fill="#d93f35"/><rect x="4" y="18" width="56" height="12" rx="4" fill="#ff7b6e"/><path d="M27 18h10v40H27z" fill="#ffe08a"/><path d="M32 18C18 20 12 8 20 6s12 8 12 12c0-4 4-14 12-12s2 14-12 12z" fill="none" stroke="#ffe08a" stroke-width="5"/></svg>';
-function drop(it){it.m.remove();if(goal===it){goal=null}items=items.filter(q=>q!==it)}
+const GIFT='<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" rx="4" fill="#ff2fa0"/><path d="M34 26h22v28a4 4 0 0 1-4 4H34z" fill="#c4147a"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#ff6cbd"/><path d="M27 18h10v40H27z" fill="#fff2b0"/><path d="M32 18C18 20 12 8 20 6s12 8 12 12c0-4 4-14 12-12s2 14-12 12z" fill="none" stroke="#fff2b0" stroke-width="5"/></svg>';
+function drop(it){it.m.remove();if(mark===it)mark=null;items=items.filter(q=>q!==it)}
 const clearItems=()=>items.slice().forEach(drop);
 function stock(){
-  if(!real||!map.isStyleLoaded())return;
-  items.filter(i=>gap(pos,i.at)>650).forEach(drop);
-  const needC=22-items.filter(i=>!i.gift).length,needG=3-items.filter(i=>i.gift).length;if(needC<6&&needG<1)return;
-  let spots=[];
-  map.querySourceFeatures('omt',{sourceLayer:'transportation',filter:kind(...WALK)}).forEach(f=>{if(f.properties.brunnel==='tunnel'||f.properties.access==='no')return;const g=f.geometry,L=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
-    L.forEach(l=>{for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],n=Math.max(1,Math.round(gap(a,b)/30));for(let q=0;q<n;q++){const t=(q+.5)/n;spots.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}})});
-  spots=spots.map(s=>({s,d:gap(pos,s)})).filter(s=>s.d>35&&s.d<480).sort(()=>Math.random()-.5);
-  const add=(gift,n,lo,hi)=>{for(const{s,d}of spots){if(n<=0)break;if(d<lo||d>hi||items.some(i=>gap(i.at,s)<(gift?120:28)))continue;
-    const e=document.createElement('button');e.className='item '+(gift?'gift':'coin');e.setAttribute('aria-label',gift?'Present':'Coin');e.innerHTML=gift?`<b>${GIFT}</b>`:`<b><span>${ic('coin')}</span></b>`;
-    const it={at:s,gift,m:new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(s).addTo(map)};e.onclick=ev=>{ev.stopPropagation();pick(it)};items.push(it);n--}};
-  add(true,needG,140,480);add(false,needC,35,330);status();
-}
+ if(!real||!map.isStyleLoaded()||fast)return;items.filter(i=>gap(pos,i.at)>650).forEach(drop);
+ const nC=20-items.filter(i=>!i.gift).length,nG=3-items.filter(i=>i.gift).length;if(nC<6&&nG<1)return;let spots=[];
+ map.querySourceFeatures('omt',{sourceLayer:'transportation',filter:kind(...WALK)}).forEach(f=>{if(f.properties.brunnel==='tunnel'||f.properties.access==='no')return;const g=f.geometry,l=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+  l.forEach(l=>{for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],n=Math.max(1,Math.round(gap(a,b)/30));for(let q=0;q<n;q++){const t=(q+.5)/n;spots.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}}})});
+ spots=spots.map(s=>({s,d:gap(pos,s)})).filter(s=>s.d>35&&s.d<480).sort(()=>Math.random()-.5);
+ const add=(gift,n,lo,hi)=>{for(const{s,d}of spots){if(n<=0)break;if(d<lo||d>hi||items.some(i=>gap(i.at,s)<(gift?120:28)))continue;
+  const e=document.createElement('button');e.className='item '+(gift?'gift':'coin');e.setAttribute('aria-label',gift?'Present':'Coin');e.innerHTML=gift?`<b>${GIFT}</b>`:`<b><span>${ic('coin')}</span></b>`;
+  const it={at:s,gift,m:new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(s).addTo(map)};e.onclick=ev=>{ev.stopPropagation();if(!picking&&!nav&&!dest)setDest(it.at,gift?'Present':'Coin')};items.push(it);n--}};
+ add(true,nG,140,480);add(false,nC,35,330)}
 setInterval(stock,2500);
-function pick(it){if(picking||trip)return;goal=it;lines();if(pretend)goTo=it.at;status();
-  if(!calm&&pos){follow=false;flying=true;map.easeTo({center:it.at,zoom:17.8,pitch:55,bearing:aim(pos,it.at),duration:1300});map.once('moveend',()=>setTimeout(()=>{flying=false;follow=true},500))}}
 const reach=()=>pretend?14:Math.min(38,18+acc*.5);
-function collect(){if(fast||picking||!pos||flying)return;for(const it of items)if(!it.got&&gap(pos,it.at)<reach()){it.got=true;const n=it.gift?10:1;save.coins+=n;if(it.gift)save.gifts++;keep();purse();say('+'+n);it.m.getElement().classList.add('got');if(navigator.vibrate)navigator.vibrate(it.gift?[40,40,80]:30);if(goal===it)goal=null;setTimeout(()=>drop(it),520);status()}}
+function collect(){if(fast||!pos||flying||picking)return;for(const it of items)if(!it.got&&gap(pos,it.at)<reach()){it.got=true;const n=it.gift?10:1;save.coins+=n;if(it.gift)save.gifts++;keep();purse();say('+'+n);it.m.getElement().classList.add('got');if(navigator.vibrate)navigator.vibrate(it.gift?[40,40,80]:30);setTimeout(()=>drop(it),520)}}
 
-const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=v=>String(v).padStart(2,'0');return h?h+':'+z(m)+':'+z(s%60):m+':'+z(s%60)};
-/* ---------- go to a place against the clock ---------- */
-let trip=null,picking=false;
-const FLAG='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2v1h11l-3 4.5 3 4.5H7v10H5z"/></svg>';
-const arriveAt=()=>pretend?10:Math.min(45,20+acc*.5);
-function placeAim(){if(!picking)return;const p=map.project(map.getCenter());$('aim').style.left=p.x+'px';$('aim').style.top=p.y+'px'}
-map.on('move',placeAim);
-function endTrip(){if(trip){trip.m.remove();if(goal===trip)goal=null}trip=null;goTo=null;lines()}
-function choosePlace(){if(!pos)return;endTrip();picking=true;follow=false;goal=null;lines();$('aim').hidden=false;map.easeTo({center:pos,zoom:15.6,pitch:0,bearing:0,duration:calm?0:900});placeAim();
-  card('<h2>Where do you want to go?</h2><p>Tap a spot, or move the map under the flag.</p><div class="two"><button class="big alt" data-a="back">Cancel</button><button class="big" data-a="set">Set flag here</button></div>')}
-function stopPick(){picking=false;$('aim').hidden=true}
-function setPlace(){const c=map.getCenter(),at=[c.lng,c.lat];
-  if(gap(pos,at)<arriveAt()+10)return say('Pick a spot further away');
-  stopPick();const e=document.createElement('div');e.className='flag';e.innerHTML=FLAG;
-  trip={at,start:0,end:0,m:new maplibregl.Marker({element:e,anchor:'bottom-left',offset:[-12,4]}).setLngLat(at).addTo(map)};goal=trip;lines();
-  const b=new maplibregl.LngLatBounds(pos,pos).extend(at);map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(b,{padding:{top:120,bottom:270,left:50,right:76},pitch:0,maxZoom:17,duration:calm?0:1200});
-  card('<h2>'+far(gap(pos,at))+' to your flag</h2><p>In a straight line. The timer stops by itself when you get there.</p><div class="two"><button class="big alt" data-a="back">Cancel</button><button class="big" data-a="run">Start timer</button></div>')}
-function runTrip(){if(!trip)return;trip.start=Date.now();trip.from=Math.max(1,gap(pos,trip.at));if(pretend)goTo=trip.at.slice();
-  card('<div class="row"><div><div id="clock" role="timer">0:00</div><p id="tleft"></p></div><button class="big alt" style="width:auto;margin:0;padding:0 20px" data-a="back">Stop</button></div>');say('Go!');tripTick();chase()}
-function chase(){map.setPadding(pad());$('find').onclick()}
-function tripTick(){if(!trip||!trip.start||trip.end)return;const d=gap(pos,trip.at);
-  if(d<=arriveAt()){trip.end=Date.now();const t=clock(trip.end-trip.start);goal=null;goTo=null;lines();say('Arrived!');if(navigator.vibrate)navigator.vibrate([80,60,80,60,200]);
-    save.coins+=10;keep();purse();
-    card('<p style="margin:0">You arrived in</p><div id="clock">'+t+'</div><p>+10 coins</p><div class="two"><button class="big alt" data-a="back">Back to coins</button><button class="big" data-a="choose">New place</button></div>');return}
-  if($('clock')){$('clock').textContent=clock(Date.now()-trip.start);$('tleft').textContent=far(d)+' to go'}}
-setInterval(tripTick,200);
+/* ---------- choosing a destination ---------- */
+let flagM=null;const flagSvg=`<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2v1h11l-3 4.5 3 4.5H7v10H5z"/></svg>`;$('aim').innerHTML=flagSvg;
+const placeAim=()=>{if(!picking)return;const p=map.project(map.getCenter());$('aim').style.left=p.x+'px';$('aim').style.top=p.y+'px'};map.on('move',placeAim);
+function reset(){ticket++;if(flagM)flagM.remove();flagM=null;dest=R=nav=goTo=null;src('route',[]);picking=false;$('aim').hidden=true;$('turn').hidden=true;$('sig').hidden=$('purse').hidden=false}
+function choose(){if(!pos)return;reset();
+ card(`<div class="row"><div><h2>Where to?</h2></div><button class="stop" style="margin:0" data-a="back">Cancel</button></div><form id="sf" class="row" style="margin-top:12px;gap:8px"><input id="q" type="search" placeholder="Search a place or street" autocomplete="off" aria-label="Search a place"><button class="sq" aria-label="Search">${ic('search')}</button></form><div id="res"></div><button class="big alt" data-a="pick">Choose on the map</button><p style="font-size:14px">Searches and route points go to free OpenStreetMap services, which keep server logs.</p>`);
+ $('sf').onsubmit=e=>{e.preventDefault();find($('q').value.trim())}}
+let found=[],lastFind=0;
+async function find(q){if(!q)return;const w=1100-(Date.now()-lastFind);$('q').blur();$('res').innerHTML='<p>Searching…</p>';if(w>0)await new Promise(r=>setTimeout(r,w));lastFind=Date.now();
+ try{const d=.35,r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&viewbox='+[pos[0]-d,pos[1]+d,pos[0]+d,pos[1]-d].map(v=>v.toFixed(2)).join()+'&q='+encodeURIComponent(q));if(!r.ok)throw 0;
+  found=(await r.json()).map(p=>({at:[+p.lon,+p.lat],name:p.name||p.display_name.split(',')[0],full:p.display_name})).sort((a,b)=>gap(pos,a.at)-gap(pos,b.at));
+  if($('res'))$('res').innerHTML=found.map((p,k)=>`<button class="li" data-k="${k}">${esc(p.name)}<small>${far(gap(pos,p.at))}, ${esc(p.full)}</small></button>`).join('')||'<p>Nothing found. Try adding the city name.</p>'}
+ catch(e){if($('res'))$('res').innerHTML='<p>Search is not answering. Choose on the map instead.</p>'}}
+function pick(){picking=true;follow=false;$('aim').hidden=false;map.easeTo({center:pos,zoom:15.4,pitch:0,bearing:0,duration:calm?0:900});placeAim();card('<h2>Drop the flag</h2><p>Tap a spot, or move the map under the flag.</p><div class="two"><button class="big alt" data-a="choose">Back</button><button class="big" data-a="set">Set flag</button></div>')}
+function setDest(at,name){if(gap(pos,at)<25)return say('Too close');picking=false;$('aim').hidden=true;follow=false;dest={at,name};if(flagM)flagM.remove();
+ const e=document.createElement('div');e.className='flag';e.innerHTML=flagSvg;flagM=new maplibregl.Marker({element:e,anchor:'bottom-left',offset:[-12,4]}).setLngLat(at).addTo(map);mode=gap(pos,at)>2500?'drive':'walk';preview()}
 
-/* ---------- cards ---------- */
-function playCard(){if(self.noMap)return;card(`<div class="row"><div class="stat"><b id="near"></b><span id="nearT"></span></div><div class="stat"><b id="walked"></b><span>walked</span></div><div class="stat"><b id="gifts"></b><span>presents</span></div></div><p id="tip"></p><button class="big" data-a="choose">Set a place and timer</button>`);status()}
-function status(){if(!$('near'))return;const g=goal||items.filter(i=>!i.got).sort((a,b)=>gap(pos,a.at)-gap(pos,b.at))[0];
-  $('near').textContent=g?far(gap(pos,g.at)):'None yet';$('nearT').textContent=g?(goal?'to your '+(g.gift?'present':'coin'):'to nearest '+(g.gift?'present':'coin')):'nearby';$('walked').textContent=far(save.metres);$('gifts').textContent=save.gifts;
-  $('tip').textContent=pretend?'Pretend walk: tap anywhere on the map to walk there.':items.length?'Tap a coin or present to mark it.':'Coins appear on small streets near you.'}
-setInterval(()=>pos&&status(),700);
+/* ---------- directions ---------- */
+const TURN={left:['left','Turn left',-1],right:['right','Turn right',1],'slight left':['sleft','Keep left',-1],'slight right':['sright','Keep right',1],'sharp left':['left','Sharp left',-1],'sharp right':['right','Sharp right',1],uturn:['uturn','Make a U-turn',-1],straight:['up','Go straight',0]};
+function read(j){const r=j.routes[0],P=r.geometry.coordinates.filter((p,k,a)=>!k||p[0]!==a[k-1][0]||p[1]!==a[k-1][1]);if(P.length<2)P.push(P[0].slice());const D=[0];for(let k=1;k<P.length;k++)D.push(D[k-1]+gap(P[k-1],P[k]));
+ const len=D[D.length-1],ratio=len/Math.max(1,r.distance);let d=0;const steps=[];
+ r.legs[0].steps.forEach(s=>{const m=s.maneuver,name=s.name||s.ref||'',t=TURN[m.modifier]||TURN.straight,at=m.location,here=d*ratio;d+=s.distance;
+  if(m.type==='depart'||m.type==='exit roundabout'||m.type==='exit rotary'||((m.type==='new name'||m.type==='continue'||m.type==='notification')&&!t[2]))return;
+  if(m.type==='arrive')return steps.push({d:len,at,icon:'flag',text:'Arrive',side:0,name:'',end:true});
+  if(m.type==='roundabout'||m.type==='rotary')return steps.push({d:here,at,icon:'round',text:'Roundabout, exit '+(m.exit||1),side:0,name});
+  steps.push({d:here,at,icon:t[0],text:m.type.includes('ramp')&&t[2]?'Take the ramp '+(t[2]<0?'left':'right'):m.type==='merge'?'Merge'+(t[2]?t[2]<0?' left':' right':''):t[1],side:t[2],name})});
+ return{P,D,len,dur:r.duration,steps,s:0,seg:0}}
+async function ask(from,to,how){const w=1200-(Date.now()-asked);if(w>0)await new Promise(r=>setTimeout(r,w));asked=Date.now();const c=p=>p[0].toFixed(6)+','+p[1].toFixed(6),stop=new AbortController,tm=setTimeout(()=>stop.abort(),15000);
+ try{const r=await fetch(`https://routing.openstreetmap.de/routed-${how==='drive'?'car':'foot'}/route/v1/driving/${c(from)};${c(to)}?overview=full&steps=true&geometries=geojson`,{signal:stop.signal}),j=await r.json();if(j.code!=='Ok')throw Error(j.code);return read(j)}finally{clearTimeout(tm)}}
+async function preview(){const t=++ticket;R=null;src('route',[]);
+ const seg=`<div class="seg"><button data-m="walk" class="${mode==='walk'?'on':''}">${ic('walk')}Walk</button><button data-m="drive" class="${mode==='drive'?'on':''}">${ic('drive')}Drive</button></div>`,title=esc(dest.name||'Your flag');
+ const acts=ok=>`<div class="two"><button class="big alt" data-a="back">Cancel</button><button class="big" data-a="${ok?'run':'retry'}">${ok?'Start':'Try again'}</button></div>`;
+ card(`<h2>${title}</h2><p>Finding the way…</p>${seg}<div class="two"><button class="big alt" data-a="back">Cancel</button><span></span></div>`);
+ try{const r=await ask(pos,dest.at,mode);if(t!==ticket)return;R=r;src('route',R.P);
+  const b=R.P.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(pos,pos));b.extend(dest.at);map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(b,{padding:{top:90,bottom:Math.min(330,innerHeight*.45),left:40,right:70},pitch:0,bearing:0,maxZoom:17,duration:calm?0:1300});
+  card(`<h2>${title}</h2><p><b style="color:var(--lime);font-size:20px">${mins(R.dur)}</b>, ${far(R.len)}, ${R.steps.length-1} turn${R.steps.length===2?'':'s'}. No live traffic.</p>${seg}${acts(1)}${mode==='drive'?'<p style="font-size:14px">Real signs and road rules always win over this map.</p>':''}`)}
+ catch(e){console.warn('route',e);if(t===ticket)card(`<h2>No directions right now</h2><p>The free route service did not find a way, or it is busy.</p>${seg}${acts(0)}`)}}
+function along(s){s=clamp(s,0,R.len);let a=0,b=R.D.length-1;while(b-a>1){const m=(a+b)>>1;R.D[m]<=s?a=m:b=m}const t=(s-R.D[a])/((R.D[b]-R.D[a])||1);return{p:[lerp(R.P[a][0],R.P[b][0],t),lerp(R.P[a][1],R.P[b][1],t)],h:aimAt(R.P[a],R.P[b]),k:a}}
+function snap(p,from,to){let best=1e9,s=0;const X=mx(p[1]);for(let k=Math.max(1,from);k<Math.min(R.P.length,to);k++){const a=R.P[k-1],b=R.P[k],ax=(a[0]-p[0])*X,ay=(a[1]-p[1])*MY,dx=(b[0]-a[0])*X,dy=(b[1]-a[1])*MY,t=clamp(-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1),0,1),d=Math.hypot(ax+dx*t,ay+dy*t);if(d<best-.01){best=d;s=R.D[k-1]+(R.D[k]-R.D[k-1])*t}}return{d:best,s}}
+function run(){if(!R)return;nav={start:Date.now(),end:0,off:0,said:{},next:null,offAt:0,gone:-99};$('sig').hidden=$('purse').hidden=true;$('turn').hidden=false;$('note').hidden=true;
+ card(`<div class="row"><canvas id="mini" width="208" height="208" aria-hidden="true"></canvas><div class="mid"><div id="clock" role="timer">0:00</div><b id="left"></b><span id="eta"></span><button class="stop" data-a="back">End</button></div><canvas id="dial" width="248" height="248" aria-hidden="true"></canvas></div>`,1);
+ say('Go!');progress();speak('Starting route. '+(nav.next?words(nav.next):''));chase()}
+const words=n=>n.end?'Your destination is ahead':n.text+(n.name?' onto '+n.name:'');
+const round=d=>d>=1000?(d/1000).toFixed(1)+' kilometres':Math.max(10,Math.round(d/10)*10)+' metres';
+function progress(){if(!nav||nav.end||!R)return;
+ let q=snap(real,R.seg-3,R.seg+80);if(q.d>45){const all=snap(real,1,R.P.length);if(all.d<q.d)q=all}nav.off=q.d;
+ const lim=30+Math.min(40,acc);
+ if(q.d<lim){R.s=q.s;R.seg=along(q.s).k+1;nav.offAt=0}else{nav.offAt=nav.offAt||Date.now();if(Date.now()-nav.offAt>4000&&Date.now()-asked>10000)reroute()}
+ nav.next=R.steps.find(s=>s.d>R.s+(s.end?-1:3))||R.steps[R.steps.length-1];
+ const n=nav.next,d=n.d-R.s,far1=mode==='drive'?clamp(spd*14,120,400):45,near=mode==='drive'?clamp(spd*3.5,25,90):14,key=nav.id+':'+R.steps.indexOf(n);
+ if(!nav.offAt){if(d<near&&!nav.said[key+'n']){nav.said[key+'n']=nav.said[key+'f']=1;speak(words(n))}else if(d<far1&&!nav.said[key+'f']){nav.said[key+'f']=1;speak('In '+round(d)+', '+words(n))}}
+ if((R.len-R.s<Math.min(30,12+acc*.4)&&q.d<lim)||gap(real,dest.at)<(pretend?8:Math.min(30,12+acc*.4)))arrive()}
+async function reroute(){if(nav.busy)return;nav.busy=true;const mine=nav;say('New route');speak('Finding a new route');try{const r=await ask(real,dest.at,mode);if(nav===mine&&!nav.end){R=r;nav.id=(nav.id||0)+1;nav.offAt=0;nav.gone=-99;progress()}}catch(e){sig('weak','No new route yet')}mine.busy=false}
+function arrive(){nav.end=Date.now();const t=clock(nav.end-nav.start),name=esc(dest.name||'your flag');speak('You have arrived');say('Arrived!');if(navigator.vibrate)navigator.vibrate([80,60,80,60,200]);save.coins+=10;keep();
+ reset();purse();card(`<p style="margin:0">Arrived at ${name}</p><div id="clock" style="font-size:52px;color:var(--lime);margin-top:6px">${t}</div><p>+10 coins for arriving, at any speed.</p><div class="two"><button class="big alt" data-a="back">Free roam</button><button class="big" data-a="choose">New place</button></div>`)}
 
-/* ---------- start ---------- */
-let lock=null;const awake=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&real&&!pretend)awake()});
-const open=()=>{$('top').hidden=$('side').hidden=false;purse()};
-const act={
- choose:choosePlace,set:setPlace,run:runTrip,back(){stopPick();endTrip();playCard();chase()},
- real(){
-  if(!isSecureContext||!navigator.geolocation)return card('<h1>This page cannot use GPS here</h1><p>Phones only share location with pages on an https:// address. Put this file on a web host, then open that link.</p><button class="big alt" data-a="pretend">Try a pretend walk</button>');
-  open();sig('','Looking for GPS');card('<h1>Finding you</h1><p>Tap Allow if your phone asks. GPS works best outdoors.</p>');awake();
-  const D=self.DeviceOrientationEvent,turn=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(h!=null)compass=h+((screen.orientation&&screen.orientation.angle)||0)};
-  const on=()=>addEventListener('ondeviceorientationabsolute'in self?'deviceorientationabsolute':'deviceorientation',turn);
+/* ---------- dials ---------- */
+function dial(){const c=$('dial');if(!c)return;const g=c.getContext('2d'),v=show*3.6,mx0=mode==='drive'||v>20?160:20,A=q=>Math.PI*(.75+1.5*clamp(q,0,1));g.clearRect(0,0,248,248);g.save();g.translate(124,124);
+ g.lineCap='butt';g.lineWidth=12;g.strokeStyle='#2a3044';g.beginPath();g.arc(0,0,106,A(0),A(1));g.stroke();if(mx0===160){g.strokeStyle='#ff3b4e';g.beginPath();g.arc(0,0,106,A(110/160),A(1));g.stroke()}
+ g.strokeStyle=v>110?'#ff3b4e':'#27d7ff';g.shadowColor=g.strokeStyle;g.shadowBlur=14;g.beginPath();g.arc(0,0,106,A(0),A(v/mx0)+.001);g.stroke();g.shadowBlur=0;
+ for(let k=0;k<=8;k++){const a=A(k/8);g.strokeStyle='#f4f7ff';g.lineWidth=4;g.beginPath();g.moveTo(Math.cos(a)*96,Math.sin(a)*96);g.lineTo(Math.cos(a)*82,Math.sin(a)*82);g.stroke()}
+ const a=A(v/mx0);g.strokeStyle='#ff7a1a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(Math.cos(a)*48,Math.sin(a)*48);g.lineTo(Math.cos(a)*94,Math.sin(a)*94);g.stroke();
+ g.fillStyle='#f4f7ff';g.textAlign='center';g.font='italic 700 66px "Chakra Petch","Trebuchet MS",sans-serif';g.fillText(Math.round(v),-3,24);g.fillStyle='#a5afc8';g.font='600 27px "Chakra Petch","Trebuchet MS",sans-serif';g.fillText('km/h',0,72);g.restore()}
+function mini(){const c=$('mini');if(!c||!R)return;const g=c.getContext('2d'),span=mode==='drive'?700:260,z=96/span,X=mx(pos[1]),h=-map.getBearing()*Math.PI/180;g.clearRect(0,0,208,208);g.save();g.translate(104,104);g.beginPath();g.arc(0,0,98,0,7);g.fillStyle='#0c1220';g.fill();g.save();g.clip();g.rotate(h);
+ const xy=p=>[(p[0]-pos[0])*X*z,-(p[1]-pos[1])*MY*z];g.strokeStyle='#b8ff2c';g.lineWidth=9;g.lineJoin='round';g.beginPath();const k0=along(R.s).k;g.moveTo(...xy(pos));for(let k=k0+1;k<R.P.length;k++){g.lineTo(...xy(R.P[k]));if(R.D[k]-R.s>span*3)break}g.stroke();
+ items.forEach(i=>{const p=xy(i.at);g.fillStyle=i.gift?'#ff2fa0':'#ffb01f';g.beginPath();g.arc(p[0],p[1],i.gift?8:5,0,7);g.fill()});const e=xy(dest.at),l=Math.hypot(...e),q=Math.min(1,88/(l||1));g.fillStyle='#fff';g.beginPath();g.arc(e[0]*q,e[1]*q,9,0,7);g.fill();g.restore();
+ g.rotate((face-map.getBearing())*Math.PI/180);g.fillStyle='#ff7a1a';g.strokeStyle='#07080d';g.lineWidth=4;g.beginPath();g.moveTo(0,-17);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.closePath();g.fill();g.stroke();g.restore();g.strokeStyle='#27d7ff';g.lineWidth=5;g.beginPath();g.arc(104,104,99,0,7);g.stroke()}
+let bannerKey='';
+function hud(){if(!nav||nav.end||!$('clock')||!R)return;const n=nav.next,rest=R.len-R.s;$('clock').textContent=clock(Date.now()-nav.start);$('left').textContent=far(rest)+' left';$('eta').textContent='Arrive '+new Date(Date.now()+R.dur*1000*rest/R.len).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ if(n){const off=nav.offAt,d=Math.max(0,n.d-R.s),t=off?'up|Off route|Finding a new way':`${d>(mode==='drive'?600:150)&&!n.end?'up':n.icon}|${far(d)}|${n.end?'Arrive at '+(dest.name||'your flag'):words(n)}`;if(t!==bannerKey||!$('turn').innerHTML){bannerKey=t;const[a,b,...c]=t.split('|');$('turn').innerHTML=`${ic(a)}<div><b>${esc(b)}</b><span>${esc(c.join('|'))}</span></div>`}}}
+
+/* ---------- cards and buttons ---------- */
+function playCard(){if(noMap)return;card(`<div class="row"><div class="stat"><b id="near"></b><span>nearest coin</span></div><div class="stat"><b id="walked"></b><span>travelled</span></div><div class="stat"><b id="gifts"></b><span>presents</span></div></div>${pretend?'<p>Pretend run: tap the map to move there.</p>':''}<button class="big" data-a="choose">Where to?</button>`);status()}
+function status(){if(!$('near')||!pos)return;const g=items.filter(i=>!i.got).map(i=>gap(pos,i.at)).sort((a,b)=>a-b)[0];$('near').textContent=g?far(g):'None yet';$('walked').textContent=far(save.metres);$('gifts').textContent=save.gifts}
+setInterval(status,700);
+const awake=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&real)awake()});
+const open=()=>{$('top').hidden=$('side').hidden=false;purse();awake()};
+const act={choose,pick,run,retry:preview,set(){const c=map.getCenter();setDest([c.lng,c.lat],'')},back(){if(self.speechSynthesis)speechSynthesis.cancel();reset();playCard();chase()},
+ real(){if(!isSecureContext||!navigator.geolocation)return card('<h1>This page cannot use GPS here</h1><p>Phones only share location with https web links. Open the game from its web link.</p><button class="big alt" data-a="pretend">Try a pretend run</button>');
+  open();sig('','Looking for GPS');card('<h1>Finding you</h1><p>Tap Allow if your phone asks. GPS works best outdoors.</p>');
+  const D=self.DeviceOrientationEvent,turn=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(h!=null)compass=h+((screen.orientation&&screen.orientation.angle)||0)},on=()=>addEventListener('ondeviceorientationabsolute'in self?'deviceorientationabsolute':'deviceorientation',turn);
   if(D&&D.requestPermission)D.requestPermission().then(r=>r==='granted'&&on()).catch(()=>{});else if(D)on();
   if(watch)navigator.geolocation.clearWatch(watch);
-  watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;fix([c.longitude,c.latitude],c.accuracy,c.speed,c.heading)},e=>{
-    if(real)return sig('bad','GPS signal lost');sig('bad','No GPS');
-    card(`<h1>${e.code===1?'Location is turned off':'No GPS signal yet'}</h1><p>${e.code===1?'Allow location for this page in your phone or browser settings, then try again.':'Step outside or near a window, then try again.'}</p><button class="big" data-a="real">Try again</button><button class="big alt" data-a="pretend">Try a pretend walk</button>`)},{enableHighAccuracy:true,maximumAge:1000,timeout:30000})},
- pretend(){if(watch)navigator.geolocation.clearWatch(watch);pretend=true;open();sig('ok','Pretend walk, Kuala Lumpur');card('<h1>Dropping in</h1><p>This walk is pretend, on the real streets of Kuala Lumpur.</p>');fix([101.7113,3.1466],5,0,null)}
-};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a]()});
-$('find').innerHTML=ic('locate');
-$('find').onclick=()=>{if(!pos)return;if(picking)return map.easeTo({center:pos});flying=true;map.easeTo({center:pos,zoom:17.4,pitch:62,bearing:face,duration:calm?0:900});map.once('moveend',()=>{flying=false;follow=true})};
-$('compass').onclick=()=>{follow=false;map.easeTo({bearing:0,duration:600})};
-$('sky').onclick=()=>{night=!night;map.setStyle(style(setSky()),{diff:false})};
-map.on('click',e=>{if(picking)return map.easeTo({center:e.lngLat,duration:calm?0:350});if(trip&&!trip.end)return;if(pretend&&pos){goTo=[e.lngLat.lng,e.lngLat.lat];goal=null;follow=true}});
+  watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;fix([c.longitude,c.latitude],c.accuracy,c.speed,c.heading)},e=>{if(real)return sig('bad','GPS signal lost');sig('bad','No GPS');
+   card(`<h1>${e.code===1?'Location is turned off':'No GPS signal yet'}</h1><p>${e.code===1?'Allow location for this page in your phone or browser settings, then try again.':'Step outside or near a window, then try again.'}</p><button class="big" data-a="real">Try again</button><button class="big alt" data-a="pretend">Try a pretend run</button>`)},{enableHighAccuracy:true,maximumAge:1000,timeout:30000})},
+ pretend(){if(watch)navigator.geolocation.clearWatch(watch);pretend=true;open();sig('ok','Pretend run, Kuala Lumpur');card('<h1>Dropping in</h1><p>A pretend run on the real streets of Kuala Lumpur.</p>');fix([101.7113,3.1466],5,0,null)}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)act[b.dataset.a]();else if(b.dataset.m&&b.dataset.m!==mode){mode=b.dataset.m;preview()}else if(b.dataset.k){const f=found[b.dataset.k];setDest(f.at,f.name)}});
+$('find').innerHTML=ic('locate');$('viewB').innerHTML=ic('view');$('paint').innerHTML=ic('paint');const vol=()=>$('sound').innerHTML=ic(save.voice?'vol':'mute');vol();
+$('find').onclick=()=>{if(picking)map.easeTo({center:pos});else chase()};$('viewB').onclick=()=>{topView=!topView;if(!picking)chase()};$('sound').onclick=()=>{save.voice=!save.voice;if(!save.voice&&self.speechSynthesis)speechSynthesis.cancel();vol();keep();if(save.voice)speak('Voice on')};
+$('paint').onclick=()=>{save.paint=(save.paint+1)%PAINT.length;keep();paintCar()};$('compass').onclick=()=>{follow=false;map.easeTo({bearing:0,duration:600})};
+map.on('click',e=>{if(picking)return map.easeTo({center:e.lngLat,duration:calm?0:350});if(pretend&&pos&&!dest&&!nav){goTo=[e.lngLat.lng,e.lngLat.lat];follow=true}});
 ['dragstart','rotatestart','pitchstart','zoomstart'].forEach(n=>map.on(n,e=>{if(e.originalEvent)follow=false}));
 
-/* ---------- every frame: glide between GPS fixes ---------- */
-let last=0;
-function tick(t){const dt=Math.min(.1,(t-last)/1000||.016);last=t;
-  if(real&&pos){
-    if(pretend&&goTo&&!flying){const d=gap(real,goTo),s=Math.min(d,16*dt);if(d<1)goTo=null;else{const k=s/d,p=[real[0]+(goTo[0]-real[0])*k,real[1]+(goTo[1]-real[1])*k];head=aim(real,goTo);fix(p,5,0,null)}}
-    const e=1-Math.exp(-(pretend?8:2.2)*dt);pos[0]+=(real[0]-pos[0])*e;pos[1]+=(real[1]-pos[1])*e;
-    const still=t-lastMove>4000||gap(pos,real)<1.5,want=!pretend&&compass!=null&&still?compass:head;face+=wrap(want-face)*(1-Math.exp(-4*dt));
-    me.setLngLat(pos).setRotation(face);
-    if(follow&&!flying&&!map.isZooming()){const c=map.getCenter(),k=1-Math.exp(-3.5*dt),b=map.getBearing();map.jumpTo({center:[c.lng+(pos[0]-c.lng)*k,c.lat+(pos[1]-c.lat)*k],bearing:b+wrap(face-b)*(1-Math.exp(-1.6*dt))})}
-    collect();if((tick.n=(tick.n||0)+1)%6===0)lines();
-  }
-  $('compass').firstElementChild.style.transform=`rotate(${-map.getBearing()}deg)`;
-  requestAnimationFrame(tick)}
+/* ---------- rain ---------- */
+const rc=$('rain'),rg=rc.getContext('2d'),drops=Array.from({length:60},()=>[Math.random(),Math.random(),.6+Math.random()]);
+const fit=()=>{rc.width=innerWidth;rc.height=innerHeight};fit();
+function rain(dt){rg.clearRect(0,0,rc.width,rc.height);rg.strokeStyle='rgba(190,220,255,.22)';rg.lineWidth=1.2;rg.beginPath();drops.forEach(d=>{d[1]+=dt*d[2]*1.5;if(d[1]>1){d[1]=-.05;d[0]=Math.random()}const x=d[0]*rc.width,y=d[1]*rc.height;rg.moveTo(x,y);rg.lineTo(x-3,y+22*d[2])});rg.stroke()}
+
+/* ---------- every frame ---------- */
+let last=0,n=0;
+function tick(t){const dt=Math.min(.1,(t-last)/1000||.016);last=t;n++;
+ if(real&&pos){
+  if(pretend&&!flying){if(nav&&!nav.end&&R){const near=nav.next?nav.next.d-R.s:99,v=mode==='drive'?clamp(near*.5+6,7,19):6;spd+=(v-spd)*Math.min(1,dt*1.5);const q=along(R.s+spd*dt);fix(q.p,5,spd,q.h)}
+   else if(goTo){const d=gap(real,goTo),s=Math.min(d,14*dt);if(d<1){goTo=null;spd=0}else{const k=s/d;fix([lerp(real[0],goTo[0],k),lerp(real[1],goTo[1],k)],5,14,aimAt(real,goTo))}}else spd=0}
+  if(!pretend&&t-lastFix>5000)spd=0;show+=(spd-show)*Math.min(1,dt*3);
+  const on=nav&&!nav.end&&R&&nav.off<Math.max(16,Math.min(32,acc)),q=on?along(R.s):null,to=q?q.p:real;
+  const e=1-Math.exp(-(pretend?8:2.2)*dt);pos=[lerp(pos[0],to[0],e),lerp(pos[1],to[1],e)];
+  const want=q?along(R.s+4).h:!pretend&&compass!=null&&spd<.7?compass:head,df=wrap(want-face);face+=df*(1-Math.exp(-4*dt));steer+=(clamp(df/40,-1,1)-steer)*Math.min(1,dt*4);
+  if(follow&&!flying&&!map.isZooming()){const c=map.getCenter(),k=1-Math.exp(-4*dt),b=map.getBearing(),s=1-Math.exp(-1.2*dt);map.jumpTo({center:[lerp(c.lng,pos[0],k),lerp(c.lat,pos[1],k)],bearing:b+wrap(face-b)*(1-Math.exp(-1.8*dt)),zoom:lerp(map.getZoom(),zoomWant(),s),pitch:lerp(map.getPitch(),topView?0:66,s)})}else map.triggerRepaint();
+  collect();if(n%5===0){hud();dial();mini()}
+  if(nav&&!nav.end&&R&&n%12===0&&Math.abs(R.s-nav.gone)>2){nav.gone=R.s;src('route',[along(R.s).p,...R.P.slice(along(R.s).k+1)])}
+ }
+ if(!calm)rain(dt);$('compass').firstElementChild.style.transform=`rotate(${-map.getBearing()}deg)`;requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
-addEventListener('resize',()=>{if(pos&&!(trip&&!trip.start))map.setPadding(pad())});
-self.__gps={map,get items(){return items},get pos(){return pos},save,pick,get follow(){return follow}};
+addEventListener('resize',()=>{fit();if(pos&&!picking&&!(dest&&!nav))map.setPadding(pad())});
+self.__gps={map,get items(){return items},get pos(){return pos},get nav(){return nav},get R(){return R},save};
 }
 }
 </script>
