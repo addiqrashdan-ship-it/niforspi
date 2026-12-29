@@ -33,6 +33,8 @@ svg.i{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 #turn span{display:block;font-size:16px;line-height:1.2;margin-top:4px}
 #side{position:fixed;right:12px;top:104px;display:grid;gap:8px}
 #side button{width:46px;height:46px;display:grid;place-items:center;border-radius:4px 14px 4px 14px}
+#zoom{position:fixed;left:12px;top:104px;display:grid;overflow:hidden}#zoom button{width:46px;height:50px;font:700 28px/1 "Chakra Petch","Trebuchet MS",sans-serif}#zoom button+button{border-top:1px solid var(--line)}#zoom button:active{background:#232a3d}
+#back{position:fixed;left:50%;transform:translateX(-50%);height:46px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;background:var(--cy);color:#04141a;border-radius:4px 16px 4px 16px;white-space:nowrap}
 #compass svg{width:28px;height:28px}
 #paint{color:var(--cy)}
 #bottom{position:fixed;left:12px;right:12px;bottom:26px;max-width:560px;margin:auto;padding:16px;max-height:72%;overflow:auto}
@@ -74,7 +76,7 @@ p{margin:6px 0 0;color:var(--soft)}
 .maplibregl-ctrl-attrib{background:rgba(7,8,13,.9)!important;color:#c9d2e8;font-size:11px}.maplibregl-ctrl-attrib a{color:#c9d2e8!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.item.got{opacity:0}#rain{display:none}}
 @media(max-width:380px){#mini{width:80px;height:80px}#dial{width:108px;height:108px}}
-@media(min-width:900px){#top,#bottom{margin:0;right:auto;width:430px}#side{top:12px}}
+@media(min-width:900px){#top,#bottom{margin:0;right:auto;width:430px}#side{top:12px}#back{left:227px}}
 </style>
 </head>
 <body>
@@ -87,6 +89,8 @@ p{margin:6px 0 0;color:var(--soft)}
   <button id="paint" class="panel" aria-label="Change car paint"></button>
   <button id="find" class="panel" aria-label="Find me"></button>
 </div>
+<div id="zoom" class="panel" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<button id="back" hidden></button>
 <div id="aim" hidden></div><div id="note" hidden></div>
 <div id="bottom" class="panel"></div><div id="float" aria-hidden="true"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -153,7 +157,7 @@ let drawn=0,busy=0;const guard=setInterval(()=>{if(streets)return clearInterval(
 
 /* ---------- state ---------- */
 let real=null,pos=null,head=0,face=0,acc=0,spd=0,show=0,fast=false,follow=false,flying=false,pretend=false,goTo=null,trail=[],anchor=null,mark=null,watch=0,compass=null,lastFix=0,topView=false,
- R=null,dest=null,mode='walk',nav=null,picking=false,steer=0,asked=0,ticket=0;
+ R=null,dest=null,mode='walk',nav=null,picking=false,hold=false,moved=false,bias=0,steer=0,asked=0,ticket=0;
 const src=(k,c)=>{const s=map.getSource(k);if(s)s.setData(L0(c))};
 const say=t=>{const f=$('float');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
 const speak=t=>{if(!save.voice||!self.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1.02;speechSynthesis.speak(u)};
@@ -211,10 +215,10 @@ function fix(p,a,speed,heading){
  $('note').hidden=!fast||!!nav;if(fast)$('note').textContent='Moving fast: coins are paused';
  if(nav&&!nav.end)progress();
 }
-const pad=()=>({top:innerHeight*.34,bottom:0,left:0,right:0}),zoomWant=()=>topView?16.6:nav&&mode==='drive'?clamp(17.6-spd*.045,16.1,17.6):17.7;
+const pad=()=>({top:innerHeight*.34,bottom:0,left:0,right:0}),zoomBase=()=>topView?16.6:nav&&mode==='drive'?clamp(17.6-spd*.045,16.1,17.6):17.7,zoomWant=()=>clamp(zoomBase()+bias,11,20);
 function intro(){flying=true;map.resize();map.setPadding(pad());const done=()=>{flying=false;follow=true;say('Ready');stock();playCard()};
  if(calm){map.jumpTo({center:real,zoom:17.7,pitch:66});done()}else{map.flyTo({center:real,zoom:17.7,pitch:66,bearing:head,duration:4800,curve:1.5,essential:true});map.once('moveend',done)}}
-function chase(){if(!pos)return;flying=true;map.setPadding(pad());map.easeTo({center:pos,zoom:zoomWant(),pitch:topView?0:66,bearing:face,duration:calm?0:900});map.once('moveend',()=>{flying=false;follow=true})}
+function chase(){if(!pos)return;moved=false;flying=true;map.setPadding(pad());map.easeTo({center:pos,zoom:zoomWant(),pitch:topView?0:66,bearing:face,duration:calm?0:900});map.once('moveend',()=>{flying=false;if(!moved)follow=true})}
 
 /* ---------- coins and presents on small streets ---------- */
 let items=[];const WALK=['minor','path','pedestrian','tertiary','secondary'];
@@ -311,7 +315,7 @@ function playCard(){if(noMap)return;card(`<div class="row"><div class="stat"><b 
 function status(){if(!$('near')||!pos)return;const g=items.filter(i=>!i.got).map(i=>gap(pos,i.at)).sort((a,b)=>a-b)[0];$('near').textContent=g?far(g):'None yet';$('walked').textContent=far(save.metres);$('gifts').textContent=save.gifts}
 setInterval(status,700);
 const awake=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&real)awake()});
-const open=()=>{$('top').hidden=$('side').hidden=false;purse();awake()};
+const open=()=>{$('zoom').hidden=$('top').hidden=$('side').hidden=false;purse();awake()};
 const act={choose,pick,run,retry:preview,set(){const c=map.getCenter();setDest([c.lng,c.lat],'')},back(){if(self.speechSynthesis)speechSynthesis.cancel();reset();playCard();chase()},
  real(){if(!isSecureContext||!navigator.geolocation)return card('<h1>This page cannot use GPS here</h1><p>Phones only share location with https web links. Open the game from its web link.</p><button class="big alt" data-a="pretend">Try a pretend run</button>');
   open();sig('','Looking for GPS');card('<h1>Finding you</h1><p>Tap Allow if your phone asks. GPS works best outdoors.</p>');
@@ -325,8 +329,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('find').innerHTML=ic('locate');$('viewB').innerHTML=ic('view');$('paint').innerHTML=ic('paint');const vol=()=>$('sound').innerHTML=ic(save.voice?'vol':'mute');vol();
 $('find').onclick=()=>{if(picking)map.easeTo({center:pos});else chase()};$('viewB').onclick=()=>{topView=!topView;if(!picking)chase()};$('sound').onclick=()=>{save.voice=!save.voice;if(!save.voice&&self.speechSynthesis)speechSynthesis.cancel();vol();keep();if(save.voice)speak('Voice on')};
 $('paint').onclick=()=>{save.paint=(save.paint+1)%PAINT.length;keep();paintCar()};$('compass').onclick=()=>{follow=false;map.easeTo({bearing:0,duration:600})};
-map.on('click',e=>{if(picking)return map.easeTo({center:e.lngLat,duration:calm?0:350});if(pretend&&pos&&!dest&&!nav){goTo=[e.lngLat.lng,e.lngLat.lat];follow=true}});
-['dragstart','rotatestart','pitchstart','zoomstart'].forEach(n=>map.on(n,e=>{if(e.originalEvent)follow=false}));
+map.on('click',e=>{if(picking)return map.easeTo({center:e.lngLat,duration:calm?0:350});if(pretend&&pos&&!dest&&!nav){goTo=[e.lngLat.lng,e.lngLat.lat];moved=false;follow=true}});
+/* a finger on the map pauses the chase camera at once, so sliding is never cancelled. A plain tap or a pure pinch goes back to following. */
+const box=map.getCanvasContainer(),let_go=()=>{if(!hold)return;hold=false;if(moved)return;if(follow&&Math.abs(map.getZoom()-hold0)>.05)bias=clamp(map.getZoom()-zoomBase(),-6,3)};let hold0=0;const fingers=new Set;
+box.addEventListener('pointerdown',e=>{fingers.add(e.pointerId);if(!hold){hold=true;hold0=map.getZoom()}},true);
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{fingers.delete(e.pointerId);if(!fingers.size)let_go()},true));
+['dragstart','rotatestart','pitchstart'].forEach(n=>map.on(n,e=>{if(e.originalEvent){moved=true;follow=false;flying=false}}));
+const zoomBy=d=>{if(follow&&!picking)bias=clamp(bias+d,-6,3);else map.easeTo({zoom:map.getZoom()+d,duration:calm?0:250})};
+box.addEventListener('wheel',e=>{if(follow&&!picking){e.preventDefault();e.stopPropagation();bias=clamp(bias-clamp(e.deltaY,-120,120)*.004,-6,3)}},{capture:true,passive:false});
+$('zin').onclick=()=>zoomBy(.8);$('zout').onclick=()=>zoomBy(-.8);$('back').innerHTML=ic('locate')+'Re-centre';$('back').onclick=()=>{bias=0;chase()};
 
 /* ---------- rain ---------- */
 const rc=$('rain'),rg=rc.getContext('2d'),drops=Array.from({length:60},()=>[Math.random(),Math.random(),.6+Math.random()]);
@@ -343,14 +354,15 @@ function tick(t){const dt=Math.min(.1,(t-last)/1000||.016);last=t;n++;
   const on=nav&&!nav.end&&R&&nav.off<Math.max(16,Math.min(32,acc)),q=on?along(R.s):null,to=q?q.p:real;
   const e=1-Math.exp(-(pretend?8:2.2)*dt);pos=[lerp(pos[0],to[0],e),lerp(pos[1],to[1],e)];
   const want=q?along(R.s+4).h:!pretend&&compass!=null&&spd<.7?compass:head,df=wrap(want-face);face+=df*(1-Math.exp(-4*dt));steer+=(clamp(df/40,-1,1)-steer)*Math.min(1,dt*4);
-  if(follow&&!flying&&!map.isZooming()){const c=map.getCenter(),k=1-Math.exp(-4*dt),b=map.getBearing(),s=1-Math.exp(-1.2*dt);map.jumpTo({center:[lerp(c.lng,pos[0],k),lerp(c.lat,pos[1],k)],bearing:b+wrap(face-b)*(1-Math.exp(-1.8*dt)),zoom:lerp(map.getZoom(),zoomWant(),s),pitch:lerp(map.getPitch(),topView?0:66,s)})}else map.triggerRepaint();
+  if(follow&&!flying&&!hold){const c=map.getCenter(),k=1-Math.exp(-4*dt),b=map.getBearing(),s=1-Math.exp(-(bias?5:2)*dt);map.jumpTo({center:[lerp(c.lng,pos[0],k),lerp(c.lat,pos[1],k)],bearing:b+wrap(face-b)*(1-Math.exp(-1.8*dt)),zoom:lerp(map.getZoom(),zoomWant(),s),pitch:lerp(map.getPitch(),topView?0:66,s)})}else map.triggerRepaint();
   collect();if(n%5===0){hud();dial();mini()}
   if(nav&&!nav.end&&R&&n%12===0&&Math.abs(R.s-nav.gone)>2){nav.gone=R.s;src('route',[along(R.s).p,...R.P.slice(along(R.s).k+1)])}
  }
- if(!calm)rain(dt);$('compass').firstElementChild.style.transform=`rotate(${-map.getBearing()}deg)`;requestAnimationFrame(tick)}
+ if(!calm)rain(dt);{const f=!pos||follow||flying||hold&&!moved||picking||!!dest&&!nav;if($('back').hidden!==f)$('back').hidden=f;if(!f)$('back').style.bottom=innerHeight-$('bottom').getBoundingClientRect().top+12+'px'}
+ $('compass').firstElementChild.style.transform=`rotate(${-map.getBearing()}deg)`;requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 addEventListener('resize',()=>{fit();if(pos&&!picking&&!(dest&&!nav))map.setPadding(pad())});
-self.__gps={map,get items(){return items},get pos(){return pos},get nav(){return nav},get R(){return R},save};
+self.__gps={map,get items(){return items},get pos(){return pos},get nav(){return nav},get R(){return R},get follow(){return follow},save};
 }
 }
 </script>
