@@ -148,7 +148,8 @@ map.on('styleimagemissing',e=>{const k=['w0','w1','w2'].indexOf(e.id);if(k>=0&&!
 map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, routes <a href="https://www.fossgis.de/">FOSSGIS</a>'}));
 let streets=false,noMap=false;map.on('error',e=>console.warn('map',e.error&&e.error.message));
 map.on('sourcedata',e=>{if(e.sourceId==='omt'&&e.tile&&!streets){streets=true;if(noMap){noMap=false;pos?playCard():card(START)}}});
-setTimeout(()=>{if(!streets){noMap=true;card('<h1>Streets cannot load here</h1><p>The online map is blocked or offline. Open the game from its own https web link, check your internet, then reload.</p>')}},12000);
+/* count only seconds when the page is really drawing, so a hidden tab is not mistaken for a blocked map */
+let drawn=0,busy=0;const guard=setInterval(()=>{if(streets)return clearInterval(guard);if(n!==drawn){drawn=n;busy++}if(busy>=15){clearInterval(guard);noMap=true;card('<h1>Streets cannot load here</h1><p>The online map is blocked or offline. Open the game from its own https web link, check your internet, then reload.</p>')}},1000);
 
 /* ---------- state ---------- */
 let real=null,pos=null,head=0,face=0,acc=0,spd=0,show=0,fast=false,follow=false,flying=false,pretend=false,goTo=null,trail=[],anchor=null,mark=null,watch=0,compass=null,lastFix=0,topView=false,
